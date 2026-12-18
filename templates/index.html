@@ -1,0 +1,34 @@
+{% load static %}<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d0e19"><title>Sonare • Estudo musical</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d0e19;color:#f7f6ff;font:16px system-ui;--mint:#68efcf;--line:#2c2e43}header,nav,.row,.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header,main{max-width:1040px;margin:auto;padding:22px 5%}header{border-bottom:1px solid var(--line)}strong{font-size:25px;letter-spacing:-1px;display:flex;align-items:center;gap:9px}button,select{font:inherit;font-size:14px;font-weight:600;color:inherit;background:#222438;border:1px solid var(--line);border-radius:12px;padding:12px 17px;cursor:pointer}button:hover{border-color:#9891de}button:active{transform:scale(.98)}nav button{background:none;border:none;color:#aaaac1}nav .on,.on{background:#322952;color:#c8b4ff}.primary,.good{background:var(--mint);color:#092621;border-color:transparent}.bad{background:#792f52}h1,h2,p{margin:0 0 14px}h1{font-size:clamp(29px,4vw,39px);letter-spacing:-1.4px}h2{font-size:20px;letter-spacing:-.5px}p,small{color:#b5b6cf;line-height:1.55}small{font-size:13px}section,.hero{padding:24px;background:#171927;border:1px solid var(--line);border-radius:21px;margin:16px 0}.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#251d49,#412879 75%,#28235d);padding:32px}.hero>*{position:relative}.hero svg{position:absolute;right:0;top:0;height:100%;width:49%}.hero p{max-width:52%;color:#dbd3f6}.label{font-size:11px;letter-spacing:2px;font-weight:750;color:var(--mint);margin-bottom:12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid button{font-size:18px}.tabs{gap:4px;background:#171927;padding:4px;border-radius:14px}.tabs button{border:0;background:none;padding:10px 14px;color:#aaaac1}.tabs .on{background:#383154;color:#fff}main>.row{margin:6px 0 18px}.tools button{text-align:left;background:#191b2c;padding:20px;border-radius:18px}.tools small{display:block;font-weight:400;margin-top:6px}.tools svg{display:block;margin-bottom:16px;color:var(--mint)}.tools button:nth-child(2) svg{color:#bc9aff}.tools button:last-child svg{color:#ffc589}section .row{margin-bottom:14px}.hint{margin:14px 0;color:var(--mint)}input{accent-color:var(--mint);width:100%;margin:20px 0}.scroll{overflow:auto}.neck{min-width:660px;display:grid;grid-template-columns:repeat(13,1fr);gap:3px;text-align:center}.neck button{padding:9px 0;border-radius:6px}.neck button:first-child{background:#403558}.keys{position:relative;height:174px;display:flex;margin:16px 0}.keys button{width:12.5%;padding:0 0 8px;display:flex;justify-content:center;align-items:end;background:white;color:black;border-radius:6px}.keys .black{position:absolute;width:8%;height:60%;background:#111323;color:white;font-size:11px}.keys .good,.keys button:active,.neck button:active{background:var(--mint);color:#101528}.center{text-align:center}.big{font-size:54px;font-weight:bold}.toolrow{margin-top:28px}button:disabled{opacity:.65;cursor:default}
+@media(max-width:690px){header{justify-content:center;padding:14px 2%;gap:8px}nav{gap:0;justify-content:center}nav button{padding:10px;font-size:13px}main{padding:14px 4%}.hero,section{padding:20px}.hero svg{width:60%;opacity:.55;top:-22%;right:-15%}.hero p{max-width:84%}.tools{grid-template-columns:1fr}.tools button{padding:15px}.tools svg{float:left;margin:10px 16px 6px 0}.grid{gap:7px}button,select{padding:11px}.tabs button{padding:9px}.row{gap:8px}}
+</style>
+<style>
+.wood{background:repeating-linear-gradient(2deg,#ffffff06 0 1px,transparent 2px 5px),linear-gradient(#462821,#814d31 42%,#4c2c24 87%,#361d17);border-radius:8px;box-shadow:0 6px 10px #080711;overflow:hidden}
+.string,.frets{display:grid;grid-template-columns:repeat(var(--cols),1fr);position:relative}
+.frets{color:#bfb8d1;text-align:center;font:12px monospace;margin-bottom:8px}
+.string button{isolation:isolate;position:relative;display:grid;place-items:center;padding:0;height:46px;background:none;border:0;border-right:3px outset #ccbec0;border-radius:0;touch-action:manipulation}
+.string button:first-child{background:#211b23;border-right:5px solid ivory}
+.string button:before{content:'';position:absolute;left:0;right:0;height:var(--g);background:linear-gradient(#8b8281,#fff,#736867);box-shadow:0 2px 3px #160c0b;z-index:-1}
+.string span{border-radius:50%;background:#171323e8;color:#fff;min-width:27px;line-height:27px;font-size:12px}
+.string .ghost{opacity:0}
+.string button.hit span,.string button:active span{opacity:1;background:#69f8cd;color:#112024}
+.string button.mark:after{content:'';position:absolute;width:7px;height:7px;bottom:1px;background:#e3caa7;border-radius:100%}
+.piano{display:flex;position:relative;background:#090912;padding:0;border-top:5px solid #a73b52;border-radius:5px;margin:18px 0}
+.piano button{height:186px;flex:1;min-width:0;display:grid;align-items:end;justify-content:center;padding:0 0 12px;color:#2f3045;font-size:12px;background:linear-gradient(#b0a9ac,#fff 18%,#f8f7ee);border:1px solid #222132;border-bottom:6px solid #bbb9bd;border-radius:0 0 5px 5px;touch-action:none}
+.piano button.dark{position:absolute;top:0;height:60%;width:4.9%;background:linear-gradient(90deg,#131316,#393842 25%,#17171b 80%,#060604);box-shadow:1px 4px 3px #0006;color:white;font-size:10px;border-bottom:6px solid #080810}
+.piano button.hit,.piano button:active{background:#70ead1;color:#092322}
+#action{line-height:1.55;margin:12px 0;font-weight:600}
+#answerline{min-height:26px;color:#70ead1;margin:10px 0}
+#lesson{padding:clamp(12px,3vw,24px)}
+@media(max-width:500px){.piano button.dark{font-size:9px}.piano button{height:154px}#lesson .row{gap:6px}#lesson button:not(.music){font-size:13px;padding:10px}nav button{padding:9px 7px}}
+</style>
+<link rel="stylesheet" href="{% static 'band.css' %}"><link rel="stylesheet" href="{% static 'practice.css' %}"><header><strong><svg width="33" height="34" viewBox="0 0 34 34" stroke="#68efcf" stroke-width="4" stroke-linecap="round"><path d="M3 15v5M10 9v17M17 4v26M24 10v14M31 14v5"/></svg>Sonare</strong><nav></nav><form method="post" action="/sair/">{% csrf_token %}<button>Sair</button></form></header><div role="status" id="warning"></div><aside id="coach" hidden></aside><main></main>
+<div hidden id="soundFiles" data-piano="{% static 'piano.mp3' %}" data-bass="{% static 'bass.mp3' %}" data-kit="{% static 'kit.mp3' %}"></div>
+<script src="{% static 'samples.js' %}"></script>
+{{ history|json_script:"history-data" }}
+{{ songs|json_script:"songs-data" }}
+<script src="{% static 'band.js' %}"></script>
+<script src="{% static 'app.js' %}"></script>
+<script src="{% static 'practice.js' %}"></script>
+<script src="{% static 'studio.js' %}"></script></html>

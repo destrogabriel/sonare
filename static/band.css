@@ -1,0 +1,20 @@
+#warning:not(:empty){text-align:center;padding:12px;color:#ffc688}
+#band label{display:block;font-size:14px;color:#babdd7;flex:1;min-width:115px}
+#band input:not([type=checkbox]),#band select{display:block;margin:6px 0 12px;padding:12px;background:#101222;border:1px solid #414564;width:100%;color:white;border-radius:10px;font:inherit}
+#band input[type=checkbox]{width:auto;margin:0 6px 0 0;accent-color:#68efcf}
+#band iframe{width:100%;aspect-ratio:16/9;min-height:210px;border:none}
+#band section{padding:18px}
+#band .row{margin-bottom:8px}
+#band summary{cursor:pointer;font-weight:600}
+#band #bars{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+#bars span{padding:10px 14px;background:#30284e;border-radius:8px}
+#bars .current{background:#68efcf;color:#132522}
+header{gap:4px}nav{gap:0}nav button{padding:10px}
+@media(max-width:690px){header nav{order:3;width:100%}nav button{padding:8px 5px;font-size:12px}header form{margin-left:18px}#band .row{gap:6px}}
+.mixPanel{background:#101222;border:1px solid #34354d;padding:14px;border-radius:14px;margin:18px 0}
+.mixPanel summary{color:#68efcf}
+.mixPanel small{display:block;margin:12px 0}
+#band .mixPanel input[type=range]{padding:0;margin:10px 0 17px;accent-color:#68efcf}
+.mixPanel output{float:right}
+.mixPanel p{font-size:12px;margin:12px 0 0}
+.mixPanel a{color:#68efcf}

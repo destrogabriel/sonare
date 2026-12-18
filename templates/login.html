@@ -1,0 +1,5 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Entrar • Sonare</title>
+<style>body{background:radial-gradient(ellipse at top,#322458,#0d0e19 75%);color:white;display:grid;place-items:center;margin:0;min-height:100dvh;font:16px system-ui}form{background:#18192b;border:1px solid #41395c;border-radius:24px;width:min(80vw,340px);padding:28px}input,button{box-sizing:border-box;background:#101121;color:white;font:inherit;padding:14px;border:1px solid #474864;width:100%;border-radius:10px;margin:7px 0 20px}button{background:#68efcf;color:#092621;font-weight:bold;cursor:pointer}small{color:#68efcf;letter-spacing:2px}p{color:#ffadbc}</style>
+<form method="post">{% csrf_token %}<small>SONARE　/　ESTUDO MUSICAL</small><h1>Entrar</h1>
+{% if form.errors %}<p>Confira seu usuário e sua senha.</p>{% endif %}
+<label>Usuário {{ form.username }}</label><label>Senha {{ form.password }}</label><button>Continuar</button></form></html>
