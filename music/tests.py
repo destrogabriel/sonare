@@ -55,3 +55,29 @@ class MusicTest(TestCase):
         c=Client(enforce_csrf_checks=True)
         c.force_login(self.a)
         self.assertEqual(c.post('/musica/',self.data).status_code,403)
+
+    def test_school_progress(self):
+        for fields in [dict(lesson=1,mic=True,errors=2),dict(placement=3)]:
+            self.assertEqual(self.send(dict(ok=True,b=True,**fields),'/tentativa/').status_code,200)
+        history=self.client.get('/').context['history']
+        self.assertEqual(history[0]['placement'],3)
+        self.assertFalse(history[1]['ok'])
+        self.client.force_login(self.b)
+        self.assertEqual(self.client.get('/').context['history'],[])
+
+    def test_invalid_school_data(self):
+        for fields in [dict(lesson=11,mic=False,errors=0),dict(placement=-1),
+                       dict(lesson=True,mic='y',errors=0)]:
+            self.assertEqual(self.send(dict(ok=True,b=False,**fields),'/tentativa/').status_code,400)
+
+    def test_offline_separation(self):
+        self.send(self.data)
+        page=self.client.get('/offline/')
+        self.assertNotContains(page,'Ensaio')
+        self.assertNotContains(page,'csrfmiddlewaretoken')
+        self.assertContains(page,'Treino offline')
+        self.assertIn('no-store',self.client.get('/')['Cache-Control'])
+        self.client.logout()
+        self.assertEqual(self.client.get('/manifest.webmanifest').json()['display'],'standalone')
+        self.assertEqual(self.client.get('/sw.js')['Content-Type'],'application/javascript')
+        self.assertEqual(self.client.get('/offline/').status_code,200)

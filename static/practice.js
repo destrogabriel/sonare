@@ -5,7 +5,8 @@ const icons=[
  'M2 5H22V19H2Z M7 5V13 M12 5V13 M17 5V13',
  'M6 3V12 M6 16V21 M18 3V8 M18 12V21 M3 12H9V16H3Z M15 8H21V12H15Z',
  'M3 12A9 9 0 1 0 5 6 M3 3V8H8 M12 7V12L16 15',
- 'M9 17V5L21 3V15 M9 17A3 3 0 1 1 3 17A3 3 0 1 1 9 17 M21 15A3 3 0 1 1 15 15A3 3 0 1 1 21 15'
+ 'M9 17V5L21 3V15 M9 17A3 3 0 1 1 3 17A3 3 0 1 1 9 17 M21 15A3 3 0 1 1 15 15A3 3 0 1 1 21 15',
+ 'M2 6L12 2L22 6L12 10Z M5 8V16Q12 23 19 16V8 M22 6V15'
 ];
 function iconNav(i){
  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>'
@@ -24,7 +25,7 @@ function recommend(rows){
  return stats.find(x=>!x.count)||stats.sort((a,b)=>a.count-b.count)[0]
 }
 function dashboard(){
- const rows=hist.filter(x=>x.b===bass), recent=rows.slice(0,10),rec=recommend(rows);
+ const rows=hist.filter(x=>x.b===bass&&x.placement===undefined), recent=rows.slice(0,10),rec=recommend(rows);
  const parts=splitTime(minutes),title=modes()[rec.id];
  const success=recent.filter(x=>x.ok).length;
  const reason=rec.errors?rec.errors+' de '+rec.count+' tentativas recentes precisaram de revisão.':rec.count?'Continue praticando esta técnica.':'Experimente uma atividade nova.';
@@ -32,13 +33,13 @@ function dashboard(){
  <h1>Treino de hoje</h1><p>Descubra o tom, ${['','encontre as notas','pratique '+title.toLowerCase(),'acompanhe a harmonia','repita uma melodia'][rec.id]} e toque com a banda.</p>
  <div class="choose"><select aria-label="Tempo de treino" onchange="minutes=+this.value;go(0)">${[5,10,15,30,45,60].map(m=>'<option '+(minutes===m?'selected':'')+' value="'+m+'">'+m+' min</option>').join('')}</select>
  ${btn('▶　Iniciar treino','beginPlan('+rec.id+')','primary')}</div></div>
- <div class="overview"><section><h2>Etapas do treino</h2>${['Descubra o tom',title,'Play-along'].map((n,i)=>btn('<small>0'+(i+1)+'</small><span>'+n+'</span><small>'+parts[i]+' min　›</small>',['go(1)','startDrill('+rec.id+')','go(5)'][i],'stepBtn')).join('')}</section>
+ ${academyCard()}<div class="overview"><section><h2>Etapas do treino</h2>${['Descubra o tom',title,'Play-along'].map((n,i)=>btn('<small>0'+(i+1)+'</small><span>'+n+'</span><small>'+parts[i]+' min　›</small>',['go(1)','startDrill('+rec.id+')','go(5)'][i],'stepBtn')).join('')}</section>
  <section><div class="label">SEU PROGRESSO</div><h2>${recent.length?success+' de '+recent.length+' sem erro':'Primeiro treino'}</h2>
  <div class="ticks">${Array.from({length:10},(_,i)=>'<i class="'+(!recent[i]?'':recent[i].ok?'yes':'review')+'"></i>').join('')}</div>
  <small>Últimas 10 tentativas · mais recente à esquerda</small>
  <p><b>${title}</b><br>${reason}</p>${btn('Praticar agora','startDrill('+rec.id+')')}</section></div>
  <h2 class="toolrow">Prática no instrumento</h2><div class="options">${activities()}</div>
- <h2 class="toolrow">Ferramentas</h2>${tools()}`
+ <h2 class="toolrow">Ferramentas</h2>${tools()}${installHelp()}`
 }
 function stamp(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function beginPlan(id){

@@ -1,10 +1,12 @@
 let cueTimer, librarySongs, editing=null, analysisId=0;
 async function post(url,data){
+ if(guestMode)throw Error('Para salvar, reconecte e entre na sua conta.');
  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value},body:JSON.stringify(data)});
  if(!res.ok||res.redirected)throw Error('Não foi possível salvar. Confira a conexão e o login.');
  return res.json()
 }
 function saveAttempt(data){
+ if(guestMode)return;
  post('/tentativa/',data).catch(()=>$('#warning').textContent='Este resultado não foi salvo. Confira a conexão e o login.')
 }
 function videoCode(link){

@@ -10,7 +10,7 @@ const context = vm.createContext({
     querySelector(s) { return elements[s] ??= {querySelectorAll: () => []}; }
   }
 });
-for (const file of ['samples.js','band.js','app.js','practice.js','studio.js']) {
+for (const file of ['samples.js','band.js','app.js','practice.js','school.js','ear.js','studio.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..','static',file),'utf8'),context,{filename:file});
 }
 assert.match(elements['#panel'].innerHTML,/Descubra o tom/);
@@ -79,3 +79,26 @@ for(const label of ['G','D','Em','C','Am7','Bb','F#m']){
 `,context)
 for(const id of ['bass','piano','kit'])assert.ok(fs.statSync(path.join(__dirname,'..','static',id+'.mp3')).size>100000)
 console.log('OK - bancos de áudio, regiões e inversões do piano')
+vm.runInContext(`
+for(const [idx,levels] of courses.entries()){
+ assert.equal(levels.length,10)
+ for(const lesson of levels){
+  for(const n of lesson[2]){
+   assert.ok(idx===0?strings.some(s=>n>=s&&n<=s+12):n>=60&&n<=84)
+  }
+ }
+}
+for(const sr of [44100,48000,96000])for(const n of [23,28,33,38,43,48,60,64,72,76,84]){
+ const f=440*2**((n-69)/12)
+ const data=Float32Array.from({length:sr>60000?16384:8192},(_,i)=>{
+  const phase=2*Math.PI*i*f/sr
+  return .23*Math.sin(phase)+.12*Math.sin(2*phase)+.06*Math.cos(3*phase)
+ })
+ const cents=1200*Math.log2(measuredPitch(data,sr)/f)
+ assert.ok(Math.abs(cents)<13,[n,sr,cents].join('/'))
+}
+assert.equal(measuredPitch(new Float32Array(8192),44100),0)
+const gate=noteGate()
+assert.deepEqual([55,55,55,55,55,0,0,55,55,55,110,110,110].map(gate),[null,null,33,null,null,null,null,null,null,33,null,null,45])
+`,context)
+console.log('OK - 20 aulas, 33 medições, silêncio, oitavas e repetição')

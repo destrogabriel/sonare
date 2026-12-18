@@ -1,0 +1,28 @@
+.schoolCard,.paths button{display:flex;align-items:center;text-align:left;gap:13px;padding:16px;width:100%}
+.schoolCard{margin:0 0 16px;border:1px solid #365359;background:linear-gradient(110deg,#163339,#191c31);justify-content:space-between}
+.schoolCard b{display:block;font-size:19px;margin:3px 0}
+.schoolCard small:first-child,.schoolCard strong,.passed .badge,#guest{color:#68efcf}
+.schoolCard small:first-child{font-size:11px;letter-spacing:1.5px}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.paths small{display:block;font-weight:400;margin-top:4px}
+.badge{display:grid;place-items:center;border-radius:11px;color:#d5c4ff;background:#343055;min-width:38px;height:38px}
+.passed .badge{background:#173c3b}
+.pathHead{background:linear-gradient(130deg,#35295d,#1b1b30)}
+.pathHead progress{display:block;accent-color:#68efcf;width:100%;height:10px;margin:10px 0 20px}
+#steps{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}
+#steps span{background:#292c41;padding:9px;border-radius:9px;font-weight:700}
+#steps .target{background:#68efcf;color:#11232b}
+#steps .past{color:#75ecd6;background:#193738}
+#steps .past:before{content:'✓ ';font-size:11px}
+#coachMessage{font-size:18px;font-weight:650}
+#listening,#explain{margin:12px 0;font-size:14px;color:#d5c4ff}
+#lessonActions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#explain button{display:block;margin-top:12px}
+.offlineNote{background:#3a2b58;padding:10px;text-align:center}
+.install{margin:24px 0;color:#b7b6d6;font-size:14px}
+.install summary{cursor:pointer;padding:12px 0}
+nav button{padding:9px 7px}
+@media(max-width:1050px) and (min-width:851px){nav svg{display:none}nav button{font-size:13px;padding:7px}}
+@media(max-width:850px){nav{grid-template-columns:repeat(7,minmax(0,1fr))}nav button{padding:8px 0;font-size:clamp(9px,2.3vw,12px)}}
+@media(max-width:600px){.paths{grid-template-columns:1fr}#lesson .piano{height:155px}#lesson .piano button:not(.dark){height:155px}}
+@media(max-width:475px){nav button:nth-child(4),nav button:nth-child(6){font-size:0;gap:4px}nav button:nth-child(4):after{content:'Tocar';font-size:10px}nav button:nth-child(6):after{content:'Utilitários';font-size:10px}}

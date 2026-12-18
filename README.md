@@ -1,8 +1,18 @@
-# Sonare 2.2.0
+# Sonare 2.4.0
 
 Aplicativo independente de estudo de baixo de cinco cordas e teclado. Django 5.2, Python 3.12, PostgreSQL no Supabase e JavaScript com Web Audio. A autenticação é do Django. O Supabase armazena os dados, sem necessidade de chaves de API no navegador.
 
-## Atualizar a partir da versão 2.1
+## Versões 2.3 e 2.4
+
+Abra **Aprender** e selecione o instrumento. A avaliação opcional recomenda uma aula de entrada. Cada instrumento tem dez aulas com áudio e exercícios. A trilha pode ser percorrida em qualquer ordem. Os registros de avaliação e conclusão ficam na tabela de tentativas existente. Não há migração nova.
+
+Para praticar com um instrumento real, toque em **Usar microfone** dentro da aula. Use um som limpo, toque uma nota por vez e deixe um pequeno silêncio entre repetições. Use fones para ouvir a demonstração e desligue efeitos como oitavador e delay. A análise acontece no navegador. Somente o resultado da aula é salvo. A avaliação compara a nota e a oitava. Ela não avalia ritmo, posição da mão ou acordes simultâneos. Em ambientes ruidosos ou com graves fracos, o detector pode confundir harmônicos. O microfone exige HTTPS ou localhost e autorização do navegador.
+
+Para instalar no iPhone, abra o endereço HTTPS no Safari e escolha Compartilhar → Adicionar à Tela de Início. Entre uma vez pelo aplicativo instalado com internet e aguarde o aviso de disponibilidade em Instalar o Sonare. O cache contém apenas a tela pública de estudo e recursos estáticos. Sem rede, o treino é temporário, sem sincronização posterior. Reconecte para salvar e acessar o repertório.
+
+O service worker é servido por /sw.js. Em novas versões, atualize o nome do cache em templates/worker.js. Em produção, execute collectstatic e reinicie o serviço após publicar.
+
+## Histórico de atualização de 2.1 para 2.2
 
 O ZIP contém o projeto completo. Para atualizar uma instalação 2.1, abra a pasta sonare extraída e copie as pastas static, templates e tests para a raiz onde está manage.py. Copie também README.md e CREDITOS.md. Preserve .env, .venv, .git e o banco existente. Sem dependências novas nem migrações. Em desenvolvimento, reinicie o servidor e recarregue a página. No Render, publique o novo código com collectstatic no build.
 

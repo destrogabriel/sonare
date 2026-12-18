@@ -60,7 +60,7 @@ function draw(){
  h+='</div></div>';$('#shift').innerHTML=[0,6].map(o=>btn(o?'7–12':'1–6','offset='+o+';draw()',offset===o?'on':'')).join(' ')
  }else{
  h='<div class="piano">';let w=0
- for(let n=60;n<=84;n++){let black=!scale.includes(n%12);h+='<button class="music '+(black?'dark':'')+'" data-n="'+n+'" aria-label="'+oct(n)+'" style="'+(black?'left:'+(w/15*100-2.45)+'%':'')+'">'+(labels?(drill===2?oct(n):letter(n)):'')+'</button>';if(!black)w++}
+ for(let n=60;n<=84;n++){let black=!scale.includes(n%12);h+='<button class="music '+(black?'dark':'')+'" data-n="'+n+'" aria-label="'+oct(n)+'" style="'+(black?'left:'+(w/15*100-2.45)+'%':'')+'">'+(labels?(drill===2||page===6?oct(n):letter(n)):'')+'</button>';if(!black)w++}
  h+='</div>'}
  surface.innerHTML=h;$('#labels').innerText=labels?'Ocultar notas':'Mostrar notas'
  surface.querySelectorAll('button').forEach(el=>{el.onpointerdown=e=>{if(e.button===0)strike(el)};el.onclick=e=>{if(e.detail===0)strike(el)}})
@@ -72,6 +72,7 @@ function update(){
 }
 function demo(){audio();if(drill===3&&!bass){[0,4,5,3].forEach((i,j)=>chord(root,i,j*1.6,1.8))}else melody.forEach((n,i)=>tone(n,i*.7,1.25,.21,bass));feedback='Agora é sua vez.';if(!solved)step=0;update()}
 function strike(el){
+ if(page===6){if(earActive)return;ready();el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),350);const played=+el.dataset.n;tone(played,0,1.3,.18,bass);schoolNote(played);return}
  ready();let n=+el.dataset.n; tone(n,0,bass?1.35:2,.19,bass);el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),400)
  if(!drill||solved){if(!drill){feedback=oct(n)+' · '+names[n%12];update()}return}
  let exact=bass&&[1,2].includes(drill),ok=(exact?n:n%12)===pattern[step]&&(drill!==1||!bass||+el.dataset.s===line)

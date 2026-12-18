@@ -1,5 +1,6 @@
 import json
 import re
+from django.views.decorators.cache import never_cache
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse
@@ -8,6 +9,7 @@ from django.views.decorators.http import require_POST
 from .models import Attempt, Song
 
 
+@never_cache
 @login_required
 def home(request):
     attempts = Attempt.objects.filter(owner=request.user).order_by('-id').values_list('data',flat=True)
@@ -42,7 +44,16 @@ def attempt(request):
     if any(type(d.get(k)) is not bool for k in ('ok','b')):
         return invalid()
     row = dict(b=d['b'],ok=d['ok'],date=timezone.localdate().strftime('%d/%m/%Y'))
-    if bounded(d.get('drill'),1,4):
+    if 'lesson' in d:
+        if not (bounded(d['lesson'], 1, 10) and type(d.get('mic')) is bool
+                and bounded(d.get('errors'), 0, 999)):
+            return invalid()
+        row.update(lesson=d['lesson'], mic=d['mic'], errors=d['errors'], ok=d['errors']==0)
+    elif 'placement' in d:
+        if not bounded(d['placement'], 0, 3):
+            return invalid()
+        row.update(placement=d['placement'], ok=d['placement']==3)
+    elif bounded(d.get('drill'),1,4):
         row['drill'] = d['drill']
     elif (bounded(d.get('k'),0,11) and isinstance(d.get('seq'),list)
           and 1 <= len(d['seq']) <= 16 and all(bounded(i,0,6) for i in d['seq'])):
