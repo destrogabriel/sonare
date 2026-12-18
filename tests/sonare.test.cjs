@@ -122,3 +122,17 @@ for(let k=0;k<24;k++){
 }
 `,context);
 console.log('OK - 360 desafios de ouvido e arranjos em 24 tonalidades')
+vm.runInContext(`
+for (bass of [true,false]){
+ go(2);
+ assert.ok($('#panel').innerHTML.includes('onclick="toggleNoteNames()"'));
+ const visible=$('#surface').innerHTML;
+ toggleNoteNames();
+ assert.equal($('#labels').innerText,'Mostrar notas');
+ if(bass)assert.equal($('#surface').innerHTML.match(/class="ghost"/g).length,35);
+ else assert.equal($('#surface').innerHTML.match(/><\\/button>/g).length,25);
+ toggleNoteNames();
+ assert.equal($('#labels').innerText,'Ocultar notas');
+ assert.equal($('#surface').innerHTML,visible)
+}
+`,context);

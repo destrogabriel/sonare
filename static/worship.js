@@ -58,20 +58,21 @@ const worship=(()=>{
   const full=pref.form, phase=full?Math.floor(bar/size):1;
   const energy=[.55,.8,1][pref.energy]*[.62,1,1.23,.85][phase];
   const end=phase===3, intro=phase===0;
-  const notes=pianoVoicing(c),pop=rhythm===1||phase===2;
-  if(parts.piano&&(!b||(!end&&pop&&b===4))){
+  const rock=rhythm===3&&!end,reggae=rhythm===4&&!end;
+  const notes=pianoVoicing(c),pop=rhythm===1||phase===2&&!reggae;
+  if(parts.piano&&(reggae?b%2:rock?b%2===0:!b||(!end&&pop&&b===4))){
    notes.forEach((n,i)=>{
-    const offset=t+i*.009,d=beat*(pop&&!end?1.94:3.9);
+    const offset=t+i*.009,d=beat*(reggae?.32:rock?.82:pop&&!end?1.94:3.9);
     if(pref.keys)voice(n,offset,d,pref.keys-1,.075*energy,'piano');
     else tone(n,offset,d,.14*energy,false)
    })
   }
-  if(pref.strings&&(!b||!end&&b===(rhythm===2?3:4))){
-   notes.forEach((n,i)=>voice(n+12,t+.024*i,beat*(pref.strings===1?1.8:3.1),pref.strings+1,.045*energy,'strings'))
+  if(pref.strings&&(reggae?b%2:rock?b%2===0:!b||!end&&b===(rhythm===2?3:4))){
+   notes.forEach((n,i)=>voice(n+12,t+.024*i,beat*(reggae?.36:rock?.9:pref.strings===1?1.8:3.1),pref.strings+1,.045*energy,'strings'))
   }
   if(end&&b)return;
-  if(parts.bass&&(!intro||!b)&&(!b||b===4||pop&&b===7||rhythm===2&&b===3)){
-   tone(24+c.n+(b===4?7:b===7?12:0),t,beat*(end?3.8:b%2?.42:rhythm===2&&!b?1.4:1.88),.245*energy,true)
+  if(parts.bass&&(!intro||!b)&&(rock?b%2===0:reggae?[0,3,5].includes(b):!b||b===4||pop&&b===7||rhythm===2&&b===3)){
+   tone(24+c.n+(b===4?7:b===7?12:0),t,beat*(end?3.8:rock?.88:reggae?.84:b%2?.42:rhythm===2&&!b?1.4:1.88),.245*energy,true)
   }
   if(!parts.kit||intro&&b%4)return;
   const fill=!end&&bar%size===size-1&&b>=6;
@@ -79,7 +80,7 @@ const worship=(()=>{
    if(bank.kit)sampleVoice('kit',regions.kit[b===6?2:8],1,t,.38,.30*energy);
    else drum(t,false,true);
    if(b===7&&bank.kit)sampleVoice('kit',regions.kit[3],1,t+beat/4,.26,.23*energy)
-  }else grooveHit(t,b,bar,total,pop,energy,rhythm===2)
+  }else grooveHit(t,b,bar,total,pop,energy,rhythm===2,rhythm)
  }
  return {pref,ui,change,solo,sustain,release,arrangement,section,step}
 })();

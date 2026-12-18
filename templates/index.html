@@ -23,7 +23,17 @@
 #lesson{padding:clamp(12px,3vw,24px)}
 @media(max-width:500px){.piano button.dark{font-size:9px}.piano button{height:154px}#lesson .row{gap:6px}#lesson button:not(.music){font-size:13px;padding:10px}nav button{padding:9px 7px}}
 </style>
-<link rel="stylesheet" href="{% static 'band.css' %}"><link rel="stylesheet" href="{% static 'practice.css' %}"><link rel="stylesheet" href="{% static 'school.css' %}"><link rel="stylesheet" href="{% static 'live.css' %}"><header><strong><svg width="33" height="34" viewBox="0 0 34 34" stroke="#68efcf" stroke-width="4" stroke-linecap="round"><path d="M3 15v5M10 9v17M17 4v26M24 10v14M31 14v5"/></svg>Sonare</strong><nav></nav>{% if offline %}<a id="guest" href="/">Reconectar</a>{% else %}<form method="post" action="/sair/">{% csrf_token %}<button>Sair</button></form>{% endif %}</header>{% if offline %}<div class="offlineNote">Treino offline · progresso temporário nesta tela</div>{% endif %}<div role="status" id="warning"></div><aside id="coach" hidden></aside><main></main>
+<link rel="stylesheet" href="{% static 'band.css' %}"><link rel="stylesheet" href="{% static 'practice.css' %}"><link rel="stylesheet" href="{% static 'school.css' %}"><link rel="stylesheet" href="{% static 'live.css' %}"><header><strong><svg width="33" height="34" viewBox="0 0 34 34" stroke="#68efcf" stroke-width="4" stroke-linecap="round"><path d="M3 15v5M10 9v17M17 4v26M24 10v14M31 14v5"/></svg>Sonare</strong><nav></nav><button id="preferences" aria-haspopup="dialog" onclick="openPreferences()" title="Instrumento e estilo musical"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Ajustes</button>{% if offline %}<a id="guest" href="/">Reconectar</a>{% else %}<form method="post" action="/sair/">{% csrf_token %}<button>Sair</button></form>{% endif %}</header>
+<dialog id="settings" aria-labelledby="prefTitle">
+ <form method="dialog" onsubmit="applyPreferences()">
+ <div class="label">PREFERÊNCIAS</div><h2 id="prefTitle">Seu treino</h2>
+ <label>Instrumento<select id="prefInstrument"><option value="0">Contrabaixo de 5 cordas</option><option value="1">Teclado</option></select></label>
+ <label>Estilo musical<select id="prefStyle"></select></label>
+ <small>O estilo define o ritmo inicial da banda no Estúdio e no treino guiado. Suas escolhas ficam neste aparelho.</small>
+ <p id="prefHelp" role="status"></p>
+ <div class="row"><button type="button" onclick="this.closest('dialog').close()">Cancelar</button><button class="primary">Salvar</button></div>
+ </form>
+</dialog>{% if offline %}<div class="offlineNote">Treino offline · progresso temporário nesta tela</div>{% endif %}<div role="status" id="warning"></div><aside id="coach" hidden></aside><main></main>
 <div hidden id="soundFiles" data-piano="{% static 'piano.mp3' %}" data-bass="{% static 'bass.mp3' %}" data-kit="{% static 'kit.mp3' %}"></div>
 <script src="{% static 'samples.js' %}"></script>
 {{ history|json_script:"history-data" }}

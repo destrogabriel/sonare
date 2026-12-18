@@ -37,7 +37,7 @@ function band(){
  <div class="row"><button onclick="preset(0)">Louvor</button><button onclick="preset(1)">Adoração</button><button onclick="preset(2)">Vamp</button></div>
  <p>Separe por espaços. Use até 32 cifras, como G D Em7 C. As sugestões são exemplos, não uma transcrição do vídeo.</p>
  <div class="row"><label>Andamento em BPM<input id="speedB" type="number" min="40" max="200" oninput="halt()"></label>
- <label>Ritmo<select id="groove" onchange="halt()"><option>Balada 4/4</option><option>Pop gospel 4/4</option><option>Gospel sincopado 4/4</option></select></label></div>
+ <label>Ritmo · 4/4<select id="groove" onchange="halt()">${styleOptions()}</select></label></div>
  <div class="row"><label><input type="checkbox" id="pianoPart">Piano</label><label><input type="checkbox" id="bassPart">Baixo</label><label><input type="checkbox" id="drumPart" checked>Bateria</label></div>
  ${worship.ui()}${mixUI()}
  <div class="row"><button onclick="tapBeat()">Marcar BPM</button><small id="tapInfo">Toque no botão no ritmo da música.</small></div>

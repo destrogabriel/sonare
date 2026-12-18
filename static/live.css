@@ -12,3 +12,16 @@
 #scene progress{width:100%;accent-color:#68efcf;height:8px}
 #scene p{line-height:1.55}
 #scene .label{letter-spacing:1px}
+#preferences{display:flex;align-items:center;gap:6px;color:#c7c8de;padding:10px 12px;background:transparent}
+#preferences svg{color:var(--mint)}
+#settings{background:#191b2c;color:#f7f6ff;border:1px solid #414563;border-radius:22px;padding:24px;width:min(400px,92vw);box-shadow:0 22px 80px #0008}
+#settings::backdrop{background:#050611bd;backdrop-filter:blur(4px)}
+#settings label{display:block;font-size:14px;margin:16px 0;color:#cbcce4}
+#settings select{display:block;width:100%;margin-top:7px;font-size:16px;background:#101222}
+#settings .row{margin-top:22px}
+#prefHelp{font-size:13px;color:#ffc688;margin-top:8px}
+#prefHelp:empty{display:none}
+@media(min-width:851px) and (max-width:985px){header nav button{padding:8px 4px;font-size:12px}#preferences{padding:9px}#preferences svg{display:none}}
+@media(min-width:1051px){header nav button{padding:8px 5px;font-size:13px}}
+@media(max-width:850px){#preferences{margin-left:auto}header form{margin-left:0}}
+@media(max-width:375px){#preferences{padding:9px;font-size:12px}#preferences svg{display:none}header strong{font-size:20px}header form button{padding:9px}}

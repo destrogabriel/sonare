@@ -6,10 +6,38 @@ function clickSound(n,t=0,d=.9,v=.14){let at=ctx.currentTime+t;[1,2,3,4].forEach
 function chord(k,i,t=0,d=2){[0,2,4].forEach(j=>tone(48+k+scale[(i+j)%7]+(i+j>=7?12:0),t+j*.012,d,.094));tone(36+k+scale[i],t,d,.13,true)}
 function play(n){audio();tone(n,0,1.7,.23);$('#note').innerText=N[n%12]+' · '+names[n%12]+' '+(Math.floor(n/12)-1)}
 function waves(){let s='';for(let j=0;j<36;j++){let a='';for(let x=0;x<=480;x+=3)a+=x+','+(132+Math.sin(x/62+j*.066)*Math.sin(x/143)*92+Math.cos(x/36+j*.032)*24+j*.85)+' ';s+='<polyline points="'+a+'" stroke="url(#c)" opacity=".7"/>'}return '<svg viewBox="0 0 480 300" preserveAspectRatio="none" fill="none"><defs><linearGradient id="c"><stop stop-color="#9660ff" stop-opacity="0"/><stop offset=".44" stop-color="#b79aff"/><stop offset="1" stop-color="#53ffdf"/></linearGradient></defs>'+s+'</svg>'}
-function tabs(){return '<div class="tabs">'+btn('Baixo · 5 cordas','instrument(0)',bass?'on':'')+btn('Teclado','instrument(1)',bass?'':'on')+'</div>'}
-function instrument(i){localStorage.instrument=i;bass=!i;go(page)}
+const stylesMusic=['Worship · Balada','Pop gospel','Gospel sincopado','Rock','Reggae'];
+let preferredStyle=Number(localStorage.sonareStyle);
+if(!Number.isInteger(preferredStyle)||!stylesMusic[preferredStyle])preferredStyle=0;
+function styleOptions(){
+ return stylesMusic.map((name,i)=>'<option value="'+i+'" '+(i===preferredStyle?'selected':'')+'>'+name+'</option>').join('')
+}
+function openPreferences(){
+ const instrument=$('#prefInstrument');
+ instrument.value=bass?'0':'1';
+ $('#prefStyle').innerHTML=styleOptions();
+ instrument.onchange=()=>{
+  $('#prefHelp').textContent=(instrument.value==='0')!==bass&&page!==0&& !$('#chart')?'Trocar de instrumento volta ao início desta seção.':''
+ };
+ instrument.onchange();
+ $('#settings').showModal()
+}
+function applyPreferences(){
+ const changed=bass!==($('#prefInstrument').value==='0');
+ const rhythm=+$('#prefStyle').value;
+ const styleChanged=preferredStyle!==rhythm;
+ preferredStyle=rhythm;
+ bass=$('#prefInstrument').value==='0';
+ try{localStorage.instrument=bass?'0':'1';localStorage.sonareStyle=String(rhythm)}
+ catch{$('#warning').textContent='Preferências válidas apenas nesta sessão.'}
+ if($('#chart')){
+  if(changed||styleChanged)halt();
+  if(styleChanged)$('#groove').value=String(rhythm);
+  if(changed){$('#pianoPart').checked=bass;$('#bassPart').checked=!bass}
+ }else if(changed)go(page)
+}
 function tools(){return '<div class="grid tools">'+['Afinador','Metrônomo','Campo harmônico'].map((t,i)=>btn('<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+['M2 10v4M7 6v12M12 2v20M17 7v10M22 10v4','M9 3h5l6 18H4zM11 17L20 4M8 17h8','M8 17V5l12-2v12M8 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0a3 3 0 1 1 6 0'][i]+'"/></svg>'+t+'<small>'+['Afine pelo microfone','Pratique no seu ritmo','Explore os acordes'][i]+'</small>','tool('+i+')')).join('')+'</div>'}
-function go(p){if(plan&&!routing)endPlan();stop();page=p;$('nav').innerHTML=[0,6,1,2,5,3,4].map(i=>btn(iconNav(i)+pages[i],'go('+i+')',i===p?'on':'')).join('');main.innerHTML='<div class="row">'+tabs()+'<small>Gospel · Worship</small></div><div id="panel"></div>';if(p===6)return academy();if(p===5)return band();if(p===1)return quiz();if(p===2)return board();if(p===3)return tool(mode);let h=hist.filter(x=>x.b===bass&&Array.isArray(x.seq))
+function go(p){if(plan&&!routing)endPlan();stop();page=p;$('nav').innerHTML=[0,6,1,2,5,3,4].map(i=>btn(iconNav(i)+pages[i],'go('+i+')',i===p?'on':'')).join('');main.innerHTML='<div id="panel"></div>';if(p===6)return academy();if(p===5)return band();if(p===1)return quiz();if(p===2)return board();if(p===3)return tool(mode);let h=hist.filter(x=>x.b===bass&&Array.isArray(x.seq))
 $('#panel').innerHTML=p===4?'<h1>Histórico</h1>'+schoolSummary()+listening.summary()+summary()+'<h2>Descubra o tom</h2><p>'+h.filter(x=>x.ok).length+' acertos em '+h.length+' desafios de ouvido.</p>'+ (h.length?h.slice(0,30).map(x=>'<section>'+x.date+' · '+(x.ok?'Acertou':'Revisar')+' · '+N[x.k]+' maior<p>'+x.seq.map(i=>ch(x.k,i)).join(' → ')+'</p></section>').join(''):btn('Fazer primeiro desafio','go(1)','primary')):`
 ${dashboard()}`}
 function quiz(){stop();heard=done=false;let options=level?N.map((_,i)=>i):[0,2,5,7,9,10];answer=pick(options);seq=pick([[0,4,5,3,4,0],[3,0,1,4,0],[5,3,0,4,0],[1,3,4,0]])

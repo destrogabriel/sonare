@@ -26,7 +26,7 @@ function summary(){
 function startDrill(n){go(2);board(n)}
 function board(n=0){
  stop();drill=n;labels=n!==1;offset=0;streak=0
- $('#panel').innerHTML=`<h1>${bass?'Contrabaixo':'Piano'}</h1><div class="row">${modes().map((t,i)=>btn(t,'board('+i+')',n===i?'on':'')).join('')}</div><section id="lesson"><div class="row"><small>${bass?'5 cordas · B E A D G':'2 oitavas · C4 a C6'}</small><small id="score"></small></div><div id="action"></div><div id="surface"></div><div class="row" style="margin-top:16px"><div id="shift"></div><button id="labels" onclick="labels=!labels;draw()"></button></div><div id="answerline" aria-live="polite"></div><div class="row" id="controls"></div><small id="lessontext"></small></section>`
+ $('#panel').innerHTML=`<h1>${bass?'Contrabaixo':'Piano'}</h1><div class="row">${modes().map((t,i)=>btn(t,'board('+i+')',n===i?'on':'')).join('')}</div><section id="lesson"><div class="row"><small>${bass?'5 cordas · B E A D G':'2 oitavas · C4 a C6'}</small><small id="score"></small></div><div id="action"></div><div id="surface"></div><div class="row" style="margin-top:16px"><div id="shift"></div><button id="labels" onclick="toggleNoteNames()"></button></div><div id="answerline" aria-live="polite"></div><div class="row" id="controls"></div><small id="lessontext"></small></section>`
  newQuestion()
 }
 function newQuestion(){
@@ -51,12 +51,13 @@ function newQuestion(){
  if(drill===4){pattern=Array.from({length:4},()=>pick([0,2,4,7,9]));melody=pattern.map(x=>(bass?36:60)+x);desc='Escute e repita as quatro notas';hint='Use Dó, Ré, Mi, Sol e Lá em qualquer oitava. Ouça novamente se precisar.'}
  $('#action').innerText=desc;$('#lessontext').innerText=hint;draw();update()
 }
+function toggleNoteNames(){labels=!labels;draw()}
 function draw(){
  let h='',surface=$('#surface')
  if(bass){
  let cols=7;h='<div style="--cols:7"><div class="frets">'+Array.from({length:cols},(_,i)=>'<span>'+(i?offset+i:0)+'</span>').join('')+'</div><div class="wood">'
  strings.forEach((s,j)=>{h+='<div class="string" style="--g:'+(2+j*1.1)+'px">';for(let i=0;i<cols;i++){
- let fret=i?i+offset:0,n=s+fret;h+='<button class="music '+(j===2&&[3,5,7,9,12].includes(fret)?'mark':'')+'" data-n="'+n+'" data-s="'+s+'" aria-label="Corda '+letter(s)+' casa '+fret+'"><span class="'+(!labels&&i?'ghost':'')+'">'+letter(n)+'</span></button>'}h+='</div>'})
+ let fret=i?i+offset:0,n=s+fret;h+='<button class="music '+(j===2&&[3,5,7,9,12].includes(fret)?'mark':'')+'" data-n="'+n+'" data-s="'+s+'" aria-label="Corda '+letter(s)+' casa '+fret+'"><span class="'+(!labels?'ghost':'')+'">'+letter(n)+'</span></button>'}h+='</div>'})
  h+='</div></div>';$('#shift').innerHTML=[0,6].map(o=>btn(o?'7–12':'1–6','offset='+o+';draw()',offset===o?'on':'')).join(' ')
  }else{
  h='<div class="piano">';let w=0

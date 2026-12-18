@@ -73,9 +73,9 @@ function tone(n,t=0,d=1.5,v=.15,low=n<44){
  const entry=nearest(group,n);
  sampleVoice(group,entry,2**((n-entry[0])/12),t,d,v*(low?1.88:1.64))
 }
-function grooveHit(t,b,bar,total,pop,energy=1,sync=false){
- const kick=b===0||b===4||(pop&&b===3)||(sync&&(b===3||b===7)),snare=b===2||b===6;
- if(!bank.kit){if(pop||sync||b%2===0)drum(t,kick,snare);return}
+function grooveHit(t,b,bar,total,pop,energy=1,sync=false,rhythm=0){
+ const kick=rhythm===4?b===4:rhythm===3?[0,4,5].includes(b):b===0||b===4||(pop&&b===3)||(sync&&(b===3||b===7)),snare=rhythm===4?b===4:b===2||b===6;
+ if(!bank.kit){if(pop||sync||rhythm===3||b%2===0)drum(t,kick,snare);return}
  const hit=(i,v,delay=0)=>sampleVoice('kit',regions.kit[i],1,t+delay,4,v*energy*(.97+.06*Math.random()));
  if(kick)hit(b===0?1:0,b===0?.66:.52);
  if(snare)hit(b===2?2:3,pop?.37:.29,.006);

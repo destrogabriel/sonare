@@ -1,4 +1,6 @@
-# Sonare 2.7.0
+# Sonare 2.7.1
+
+No cabeçalho, escolha **Ajustes** para definir o instrumento e o estilo padrão do Estúdio neste aparelho. O controle Ocultar notas alterna as legendas do braço e das teclas nas aulas e nos exercícios.
 
 ## Novidades de 2.5 a 2.7
 

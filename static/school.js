@@ -87,7 +87,7 @@ function lesson(i){
  <section id="lesson"><div class="row">${btn('▶ Ouvir exemplo','hearLesson()')}${btn('Usar microfone','toggleEar()','primary').replace('<button','<button id="earSwitch"')}</div>
  <div id="steps"></div><div id="coachMessage" role="status"></div>
  <div id="listening"></div><div id="lessonActions"></div>
- <div id="surface"></div><div class="row" style="margin-top:14px"><div id="shift"></div><button id="labels" onclick="labels=!labels;draw()"></button></div>
+ <div id="surface"></div><div class="row" style="margin-top:14px"><div id="shift"></div><button id="labels" onclick="toggleNoteNames()"></button></div>
  <small>${bass?'Use a corda solta na posição 0. ':'Toque uma tecla de cada vez. '}O número junto à nota indica a oitava. No microfone, toque uma nota por vez e abafe entre elas. O áudio fica neste aparelho.</small></section>`;
  draw();showSteps();window.scrollTo(0,0)
 }
@@ -117,7 +117,7 @@ function schoolNote(n,microphone=false){
  showSteps()
 }
 function installHelp(){
- return '<details class="install"><summary>Instalar o Sonare · 2.7.0</summary><p>No iPhone, abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início. No Android, use Instalar aplicativo no menu do Chrome.</p><p>Abra uma vez com internet no app instalado para carregar os sons. Sem conexão, os exercícios funcionam em uma sessão temporária. Para salvar o progresso e acessar o repertório pessoal, entre online.</p><span id="cacheStatus">'+cacheInfo+'</span><button id="installBtn" '+(installRequest?"":"hidden")+' onclick="installRequest?.prompt()">Instalar</button></details>'
+ return '<details class="install"><summary>Instalar o Sonare · 2.7.1</summary><p>No iPhone, abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início. No Android, use Instalar aplicativo no menu do Chrome.</p><p>Abra uma vez com internet no app instalado para carregar os sons. Sem conexão, os exercícios funcionam em uma sessão temporária. Para salvar o progresso e acessar o repertório pessoal, entre online.</p><span id="cacheStatus">'+cacheInfo+'</span><button id="installBtn" '+(installRequest?"":"hidden")+' onclick="installRequest?.prompt()">Instalar</button></details>'
 }
 if(typeof window!=='undefined'){
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installRequest=e;if($('#installBtn'))$('#installBtn').hidden=false});
