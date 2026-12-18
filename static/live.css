@@ -1,0 +1,14 @@
+.labGrid,.ensemble{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+#band .ensemble label{min-width:0}
+.ensemble label:last-child{grid-column:1/-1}
+.labGrid button{white-space:normal;min-height:54px;line-height:1.35}
+.labGrid button:disabled{opacity:1}
+.lab .row,.liveLinks{display:flex;flex-wrap:wrap;gap:8px}
+.liveLinks{margin:16px 0}
+.liveLinks button{flex:1;min-width:130px}
+.lab h2{line-height:1.35;margin:18px 0}
+#cue{font-size:clamp(40px,8vw,70px);letter-spacing:-2px;color:#68efcf;font-weight:700}
+#scene{background:linear-gradient(135deg,#222041,#121728);border:1px solid #454565}
+#scene progress{width:100%;accent-color:#68efcf;height:8px}
+#scene p{line-height:1.55}
+#scene .label{letter-spacing:1px}

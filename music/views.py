@@ -53,6 +53,11 @@ def attempt(request):
         if not bounded(d['placement'], 0, 3):
             return invalid()
         row.update(placement=d['placement'], ok=d['placement']==3)
+    elif 'listening' in d or 'service' in d:
+        field = 'listening' if 'listening' in d else 'service'
+        if not bounded(d[field], 0, 5 if field == 'listening' else 4):
+            return invalid()
+        row[field] = d[field]
     elif bounded(d.get('drill'),1,4):
         row['drill'] = d['drill']
     elif (bounded(d.get('k'),0,11) and isinstance(d.get('seq'),list)

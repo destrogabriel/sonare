@@ -23,7 +23,7 @@
 #lesson{padding:clamp(12px,3vw,24px)}
 @media(max-width:500px){.piano button.dark{font-size:9px}.piano button{height:154px}#lesson .row{gap:6px}#lesson button:not(.music){font-size:13px;padding:10px}nav button{padding:9px 7px}}
 </style>
-<link rel="stylesheet" href="{% static 'band.css' %}"><link rel="stylesheet" href="{% static 'practice.css' %}"><link rel="stylesheet" href="{% static 'school.css' %}"><header><strong><svg width="33" height="34" viewBox="0 0 34 34" stroke="#68efcf" stroke-width="4" stroke-linecap="round"><path d="M3 15v5M10 9v17M17 4v26M24 10v14M31 14v5"/></svg>Sonare</strong><nav></nav>{% if offline %}<a id="guest" href="/">Reconectar</a>{% else %}<form method="post" action="/sair/">{% csrf_token %}<button>Sair</button></form>{% endif %}</header>{% if offline %}<div class="offlineNote">Treino offline · progresso temporário nesta tela</div>{% endif %}<div role="status" id="warning"></div><aside id="coach" hidden></aside><main></main>
+<link rel="stylesheet" href="{% static 'band.css' %}"><link rel="stylesheet" href="{% static 'practice.css' %}"><link rel="stylesheet" href="{% static 'school.css' %}"><link rel="stylesheet" href="{% static 'live.css' %}"><header><strong><svg width="33" height="34" viewBox="0 0 34 34" stroke="#68efcf" stroke-width="4" stroke-linecap="round"><path d="M3 15v5M10 9v17M17 4v26M24 10v14M31 14v5"/></svg>Sonare</strong><nav></nav>{% if offline %}<a id="guest" href="/">Reconectar</a>{% else %}<form method="post" action="/sair/">{% csrf_token %}<button>Sair</button></form>{% endif %}</header>{% if offline %}<div class="offlineNote">Treino offline · progresso temporário nesta tela</div>{% endif %}<div role="status" id="warning"></div><aside id="coach" hidden></aside><main></main>
 <div hidden id="soundFiles" data-piano="{% static 'piano.mp3' %}" data-bass="{% static 'bass.mp3' %}" data-kit="{% static 'kit.mp3' %}"></div>
 <script src="{% static 'samples.js' %}"></script>
 {{ history|json_script:"history-data" }}
@@ -33,4 +33,7 @@
 <script src="{% static 'practice.js' %}"></script>
 <script src="{% static 'school.js' %}"></script>
 <script src="{% static 'ear.js' %}"></script>
+<script src="{% static 'listening.js' %}"></script>
+<script src="{% static 'worship.js' %}"></script>
+<script src="{% static 'service.js' %}"></script>
 <script src="{% static 'studio.js' %}"></script></html>

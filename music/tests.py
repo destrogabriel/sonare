@@ -48,6 +48,13 @@ class MusicTest(TestCase):
         self.client.force_login(self.b)
         self.assertEqual(self.client.get('/').context['history'],[])
 
+    def test_music_sessions(self):
+        for key, highest in [('listening', 5), ('service', 4)]:
+            for value in [0, highest, -1, highest+1, True]:
+                result = self.send({'ok':True, 'b':False, key:value}, '/tentativa/')
+                self.assertEqual(result.status_code, 200 if type(value) is int and value in (0, highest) else 400)
+        self.assertEqual(Attempt.objects.count(), 4)
+
     def test_bad_attempt(self):
         self.assertEqual(self.send(dict(ok=True,b=True,k=12,seq=[8]),'/tentativa/').status_code,400)
 

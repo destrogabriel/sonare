@@ -33,7 +33,7 @@ function dashboard(){
  <h1>Treino de hoje</h1><p>Descubra o tom, ${['','encontre as notas','pratique '+title.toLowerCase(),'acompanhe a harmonia','repita uma melodia'][rec.id]} e toque com a banda.</p>
  <div class="choose"><select aria-label="Tempo de treino" onchange="minutes=+this.value;go(0)">${[5,10,15,30,45,60].map(m=>'<option '+(minutes===m?'selected':'')+' value="'+m+'">'+m+' min</option>').join('')}</select>
  ${btn('▶　Iniciar treino','beginPlan('+rec.id+')','primary')}</div></div>
- ${academyCard()}<div class="overview"><section><h2>Etapas do treino</h2>${['Descubra o tom',title,'Play-along'].map((n,i)=>btn('<small>0'+(i+1)+'</small><span>'+n+'</span><small>'+parts[i]+' min　›</small>',['go(1)','startDrill('+rec.id+')','go(5)'][i],'stepBtn')).join('')}</section>
+ ${academyCard()}<div class="liveLinks">${btn('Treinar ouvido','go(1)')}${btn('Simulador de culto','servicePractice.start()')}</div><div class="overview"><section><h2>Etapas do treino</h2>${['Descubra o tom',title,'Play-along'].map((n,i)=>btn('<small>0'+(i+1)+'</small><span>'+n+'</span><small>'+parts[i]+' min　›</small>',['go(1)','startDrill('+rec.id+')','go(5)'][i],'stepBtn')).join('')}</section>
  <section><div class="label">SEU PROGRESSO</div><h2>${recent.length?success+' de '+recent.length+' sem erro':'Primeiro treino'}</h2>
  <div class="ticks">${Array.from({length:10},(_,i)=>'<i class="'+(!recent[i]?'':recent[i].ok?'yes':'review')+'"></i>').join('')}</div>
  <small>Últimas 10 tentativas · mais recente à esquerda</small>
@@ -107,8 +107,8 @@ function renderBeat(list,bar,beat){
 }
 function openStage(){
  try{
- const list=chart();tempoValue();
- if(!['pianoPart','bassPart','drumPart'].some(id=>$('#'+id).checked))throw Error('Ative um instrumento.');
+ const list=worship.arrangement(chart(),currentKey);tempoValue();
+ if(!worship.pref.strings&&!worship.pref.pad&&!['pianoPart','bassPart','drumPart'].some(id=>$('#'+id).checked))throw Error('Ative um instrumento.');
  halt();playingStage=false;$('#stage').showModal();renderBeat(list,0,0);stageToggle()
  }catch(e){$('#notice').textContent=e.message}
 }

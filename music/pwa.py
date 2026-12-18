@@ -3,7 +3,7 @@ from django.shortcuts import render
 from django.templatetags.static import static
 from django.views.decorators.cache import never_cache
 
-ASSETS = ('app.js', 'school.js', 'ear.js', 'studio.js', 'samples.js', 'band.js',
+ASSETS = ('live.css', 'listening.js', 'worship.js', 'service.js', 'app.js', 'school.js', 'ear.js', 'studio.js', 'samples.js', 'band.js',
           'practice.js', 'band.css', 'practice.css', 'school.css', 'bass.mp3',
           'kit.mp3', 'piano.mp3', 'icon192.png', 'icon512.png', 'icon180.png')
 

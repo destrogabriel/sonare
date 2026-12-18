@@ -1,5 +1,5 @@
 const regions = {"bass": [[28.02, 0.07, 4.22], [29.038, 4.43, 3.48558], [30.094, 8.05558, 4.22], [31.088, 12.41558, 4.22], [32.029, 16.77558, 4.11506], [33.0, 21.03063, 4.06932], [34.031, 25.23995, 3.88612], [35.004, 29.26608, 3.5868], [35.959, 32.99288, 3.20295], [36.926, 36.33583, 2.92467], [37.961, 39.4005, 2.5949], [38.937, 42.1354, 4.22]], "piano": [[46.969, 0.07, 4.22], [50.972, 4.43, 4.22], [53.859, 8.79, 4.22], [56.961, 13.15, 4.22], [59.975, 17.51, 4.22], [62.958, 21.87, 4.22], [65.989, 26.23, 4.22], [69.0, 30.59, 2.97932], [72.016, 33.70932, 3.49029], [75.007, 37.33961, 3.1776], [77.983, 40.65721, 1.98667], [81.015, 42.78388, 2.85921], [83.967, 45.78308, 2.23023]], "kit": [[0.0, 0.07, 1.02], [1.0, 1.23, 1.02], [2.0, 2.39, 1.41998], [3.0, 3.94998, 1.41998], [4.0, 5.50995, 0.52], [5.0, 6.16995, 0.52], [6.0, 6.82995, 0.52], [7.0, 7.48995, 3.02], [8.0, 10.64995, 1.02]]};
-const bank={}, channels=['piano','bass','kit'], mixDefaults={piano:82,bass:86,kit:75,room:18};
+const bank={}, channels=['piano','bass','kit'], mixDefaults={piano:82,bass:86,kit:75,strings:65,pad:58,room:18};
 let mixer=null, mix={...mixDefaults}, loadingSamples;
 try{
  const saved=JSON.parse(localStorage.sonareMixer||'{}');
@@ -26,7 +26,7 @@ async function loadSounds(){
 }
 function mixUI(){
  return '<details class="mixPanel"><summary>Mixagem e ambiente</summary><small id="soundInfo"></small>'+
- Object.entries({piano:'Piano',bass:'Baixo',kit:'Bateria',room:'Som da sala'}).map(([k,title])=>
+ Object.entries({piano:'Piano',bass:'Baixo',kit:'Bateria',strings:'Cordas',pad:'Pad',room:'Som da sala'}).map(([k,title])=>
  '<label>'+title+' <output id="vol'+k+'">'+mix[k]+'%</output><input type="range" min="0" max="100" value="'+mix[k]+'" oninput="setVolume(\''+k+'\',+this.value)"></label>').join('')+
  '<button onclick="resetMix()">Restaurar mixagem</button><p>Gravações FreePats · Piano KW e Finger Bass YR (CC0). MuldjordKit de Lars Muldjord, edição FreePats, recortado e convertido para MP3 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p></details>'
 }
@@ -41,12 +41,12 @@ function resetMix(){
 }
 function setupMixer(){
  mixer={owner:bus};
- for(const k of [...channels,'room']){
+ for(const k of [...channels,'strings','pad','room']){
   const g=ctx.createGain();g.gain.value=mix[k]/100;g.connect(bus);mixer[k]=g
  }
  // Short stereo reflections. Keep the low end dry for clear bass attacks.
  const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=260;
- mixer.piano.connect(hp);mixer.kit.connect(hp);
+ mixer.strings.connect(hp);mixer.piano.connect(hp);mixer.kit.connect(hp);
  const ir=ctx.createBuffer(2,Math.round(ctx.sampleRate*.85),ctx.sampleRate);
  for(let c=0;c<2;c++){
   const x=ir.getChannelData(c);
@@ -73,10 +73,10 @@ function tone(n,t=0,d=1.5,v=.15,low=n<44){
  const entry=nearest(group,n);
  sampleVoice(group,entry,2**((n-entry[0])/12),t,d,v*(low?1.88:1.64))
 }
-function grooveHit(t,b,bar,total,pop){
- const kick=b===0||b===4||(pop&&b===3),snare=b===2||b===6;
- if(!bank.kit){if(pop||b%2===0)drum(t,kick,snare);return}
- const hit=(i,v,delay=0)=>sampleVoice('kit',regions.kit[i],1,t+delay,4,v*(.97+.06*Math.random()));
+function grooveHit(t,b,bar,total,pop,energy=1,sync=false){
+ const kick=b===0||b===4||(pop&&b===3)||(sync&&(b===3||b===7)),snare=b===2||b===6;
+ if(!bank.kit){if(pop||sync||b%2===0)drum(t,kick,snare);return}
+ const hit=(i,v,delay=0)=>sampleVoice('kit',regions.kit[i],1,t+delay,4,v*energy*(.97+.06*Math.random()));
  if(kick)hit(b===0?1:0,b===0?.66:.52);
  if(snare)hit(b===2?2:3,pop?.37:.29,.006);
  if(!bar&&!b)hit(7,.12);

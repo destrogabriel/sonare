@@ -1,4 +1,14 @@
-# Sonare 2.4.0
+# Sonare 2.7.0
+
+## Novidades de 2.5 a 2.7
+
+- **Ouvido** oferece seis atividades de escuta além do desafio de tom. Use Ouvir, escolha uma resposta e repita o áudio para conferir a explicação.
+- **Estúdio** permite tocar o Worship Pad sozinho ou junto com a base. Selecione o tom, marque Piano para ouvir o timbre escolhido e ajuste a mixagem. O pad sustenta tônica e quinta. Os novos timbres de piano elétrico, órgão, violão e guitarra ambiente são sintetizados. A estrutura completa repete as cifras com variações na introdução, no verso e no refrão. O final resolve na tônica. O botão Parar e a troca de tela interrompem o som.
+- **Simulador de culto** fica no início e no Estúdio. Toque com a banda a 80 BPM. Descubra o tom maior, transponha, volte ao refrão, acompanhe uma ministração e resolva a cadência. Os pedidos são escritos e a nota considera as cinco decisões. Não há avaliação de microfone nesse modo.
+- **Histórico** separa as respostas por instrumento. Sem internet, a sessão é temporária. Abra com internet após a atualização para renovar os materiais locais.
+
+Sem novas dependências ou alterações de esquema do banco.
+
 
 Aplicativo independente de estudo de baixo de cinco cordas e teclado. Django 5.2, Python 3.12, PostgreSQL no Supabase e JavaScript com Web Audio. A autenticação é do Django. O Supabase armazena os dados, sem necessidade de chaves de API no navegador.
 

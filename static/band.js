@@ -22,7 +22,7 @@ function videoCode(link){
 }
 function band(){
  librarySongs??=JSON.parse($('#songs-data').textContent);
- $('#panel').innerHTML=`<div id="band"><div class="label">ESTÚDIO</div><h1>Toque com a banda</h1>
+ $('#panel').innerHTML=`<div id="band"><div class="label">ESTÚDIO</div><h1>Toque com a banda</h1>${btn('Simulador de culto','servicePractice.start()')}
  <section><label>Meu repertório<select id="saved" onchange="loadSong(this.value)"></select></label>
  <label>Nome da música<input id="title" maxlength="100" placeholder="Ensaio de domingo"></label>
  <label>Link do YouTube (opcional)<input id="link" type="url" placeholder="https://youtu.be/…" oninput="$('#video').replaceChildren()"></label>
@@ -37,9 +37,9 @@ function band(){
  <div class="row"><button onclick="preset(0)">Louvor</button><button onclick="preset(1)">Adoração</button><button onclick="preset(2)">Vamp</button></div>
  <p>Separe por espaços. Use até 32 cifras, como G D Em7 C. As sugestões são exemplos, não uma transcrição do vídeo.</p>
  <div class="row"><label>Andamento em BPM<input id="speedB" type="number" min="40" max="200" oninput="halt()"></label>
- <label>Ritmo<select id="groove" onchange="halt()"><option>Balada 4/4</option><option>Pop gospel 4/4</option></select></label></div>
+ <label>Ritmo<select id="groove" onchange="halt()"><option>Balada 4/4</option><option>Pop gospel 4/4</option><option>Gospel sincopado 4/4</option></select></label></div>
  <div class="row"><label><input type="checkbox" id="pianoPart">Piano</label><label><input type="checkbox" id="bassPart">Baixo</label><label><input type="checkbox" id="drumPart" checked>Bateria</label></div>
- ${mixUI()}
+ ${worship.ui()}${mixUI()}
  <div class="row"><button onclick="tapBeat()">Marcar BPM</button><small id="tapInfo">Toque no botão no ritmo da música.</small></div>
  <button onclick="openStage()">Modo ensaio</button>
  <dialog id="stage" aria-label="Modo ensaio" oncancel="event.preventDefault();closeStage()">
@@ -49,8 +49,8 @@ function band(){
  <p>Próximo acorde</p><div id="afterChord">—</div>
  <button id="stagePlay" class="primary" onclick="stageToggle()">▶ Tocar</button>
  </dialog>
- <div id="bars"></div><div class="row"><button class="primary" onclick="backing()">▶ Repetir base</button><button onclick="halt()">■ Parar</button><button id="saveSong" onclick="writeSong()">Salvar música</button></div><div class="hint" id="notice" role="status"></div>
- <small>O repertório guarda título, link, tom, cifras e BPM. O áudio e a mixagem ficam somente nesta sessão.</small></section></div>`;
+ <div id="bars"></div><div class="row"><button class="primary" onclick="backing()">▶ Tocar base</button><button onclick="halt()">■ Parar</button><button id="saveSong" onclick="writeSong()">Salvar música</button></div><div class="hint" id="notice" role="status"></div>
+ <small>O repertório guarda título, link, tom, cifras e BPM. A mixagem e os timbres ficam salvos neste aparelho.</small></section></div>`;
  for(let i=0;i<24;i++)$('#tonal').add(new Option(N[i%12]+(i<12?' maior':' menor'),i));
  soundInfo();refreshList();loadSong(editing?.id||'')
 }
@@ -132,19 +132,29 @@ function drum(t,kick,snare){
 }
 function backing(){
  halt();try{
- const list=chart(),beat=60/tempoValue(),pop=$('#groove').selectedIndex===1;
- if(!['pianoPart','bassPart','drumPart'].some(id=>$('#'+id).checked))throw Error('Ative pelo menos um instrumento.');
+ const base=chart(),list=worship.arrangement(base,currentKey),beat=60/tempoValue(),rhythm=$('#groove').selectedIndex;
+ if(!worship.pref.strings&&!worship.pref.pad&&!['pianoPart','bassPart','drumPart'].some(id=>$('#'+id).checked))throw Error('Ative pelo menos um instrumento.');
  const cells=list.map(x=>{const el=document.createElement('span');el.textContent=x;$('#bars').append(el);return el});
- audio();setupMixer();$('#notice').textContent='Base em repetição';let next=ctx.currentTime+.05,j=0;
+ audio();setupMixer();if(worship.pref.pad)worship.sustain(currentKey);$('#notice').textContent='Base em repetição';let next=ctx.currentTime+.05,j=0;
  function tick(){
  if(next<ctx.currentTime-.15)next=ctx.currentTime;
  while(next<ctx.currentTime+.1){
+ if(worship.pref.form&&j>=list.length*8){
+  clearInterval(timer);
+  cueTimer=setTimeout(()=>{halt();playingStage=false;$('#stagePlay').textContent='▶ Tocar';$('#notice').textContent='Arranjo concluído.'},Math.max(0,next-ctx.currentTime)*1000);
+  return
+ }
  const t=Math.max(0,next-ctx.currentTime),b=j%8,bar=Math.floor(j/8)%list.length,c=parseChord(list[bar]);
  if(b%2===0)cueTimer=setTimeout(()=>{
  cells.forEach((el,i)=>el.classList.toggle('current',i===bar));
- renderBeat(list,bar,b/2)
+ renderBeat(list,bar,b/2);
+ if(worship.pref.form){
+  const phase=worship.section(bar,base.length);
+  $('#notice').textContent=phase;
+  if($('#stage').open){$('#meter').textContent=phase+' · '+$('#meter').textContent;if(bar===list.length-1)$('#afterChord').textContent='Fim'}
+ }
  },1000*t);
- bandStep(c,b,bar,list.length,t,beat,pop,{piano:$('#pianoPart').checked,bass:$('#bassPart').checked,kit:$('#drumPart').checked});
+ worship.step(c,b,bar,list.length,t,beat,rhythm,{piano:$('#pianoPart').checked,bass:$('#bassPart').checked,kit:$('#drumPart').checked},base.length);
  j++;next+=beat/2
  }}
  tick();timer=setInterval(tick,30)

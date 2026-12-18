@@ -10,7 +10,7 @@ const context = vm.createContext({
     querySelector(s) { return elements[s] ??= {querySelectorAll: () => []}; }
   }
 });
-for (const file of ['samples.js','band.js','app.js','practice.js','school.js','ear.js','studio.js']) {
+for (const file of ['samples.js','band.js','app.js','practice.js','school.js','ear.js','listening.js','worship.js','service.js','studio.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..','static',file),'utf8'),context,{filename:file});
 }
 assert.match(elements['#panel'].innerHTML,/Descubra o tom/);
@@ -102,3 +102,23 @@ const gate=noteGate()
 assert.deepEqual([55,55,55,55,55,0,0,55,55,55,110,110,110].map(gate),[null,null,33,null,null,null,null,null,null,33,null,null,45])
 `,context)
 console.log('OK - 20 aulas, 33 medições, silêncio, oitavas e repetição')
+vm.runInContext(`
+for(let kind=0;kind<6;kind++){
+ for(let trial=0;trial<60;trial++){
+  const [title,options,index,play,why]=listening.generate(kind);
+  assert.equal(new Set(options).size,options.length);
+  assert.ok(title&&options[index]&&why);
+  assert.equal(typeof play,'function')
+ }
+}
+for(let k=0;k<24;k++){
+ const list=['G','D','Em','C'];
+ assert.equal(worship.arrangement(list,k,0).length,4);
+ const form=worship.arrangement(list,k,1);
+ assert.equal(form.length,13);
+ assert.equal(form.at(-1),N[k%12]+(k>=12?'m':''));
+ assert.equal(worship.section(8,4),'Refrão');
+ assert.equal(worship.section(12,4),'Final')
+}
+`,context);
+console.log('OK - 360 desafios de ouvido e arranjos em 24 tonalidades')
