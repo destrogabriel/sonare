@@ -33,7 +33,7 @@ function dashboard(){
  <h1>Treino de hoje</h1><p>Descubra o tom, pratique no seu instrumento e acompanhe a banda.</p>
  <div class="choose"><select aria-label="Tempo de treino" onchange="minutes=+this.value;go(0)">${[5,10,15,30,45,60].map(m=>'<option '+(minutes===m?'selected':'')+' value="'+m+'">'+m+' min</option>').join('')}</select>
  ${btn('▶　Iniciar treino','beginPlan('+rec.id+')','primary')}</div></div>
- ${academyCard()}<div class="liveLinks">${btn('Treinar ouvido','go(1)')}${btn('Simulador de culto','servicePractice.start()')}</div><div class="overview"><section><h2>Etapas do treino</h2>${['Descubra o tom',title,'Play-along'].map((n,i)=>btn('<small>0'+(i+1)+'</small><span>'+n+'</span><small>'+parts[i]+' min　›</small>',['go(1)','go(6);lesson('+rec.id+')','go(5)'][i],'stepBtn')).join('')}</section>
+ ${academyCard()}<div class="liveLinks">${btn('Treinar ouvido','go(1)')}${btn('Simulador de culto','servicePractice.start()')}</div><div class="overview"><section><h2>Etapas do treino</h2>${['Descubra o tom',title,'Play-along'].map((n,i)=>btn('<small>0'+(i+1)+'</small><span>'+n+'</span><small>'+parts[i]+' min　›</small>',['go(1)','go(6);lesson('+rec.id+')',"go(5);studioTab('play')"][i],'stepBtn')).join('')}</section>
  <section><div class="label">SEU PROGRESSO</div><h2>${recent.length?success+' de '+recent.length+' sem erro':'Primeiro treino'}</h2>
  <div class="ticks">${Array.from({length:10},(_,i)=>'<i class="'+(!recent[i]?'':recent[i].ok?'yes':'review')+'"></i>').join('')}</div>
  <small>Últimas 10 tentativas · mais recente à esquerda</small>
@@ -52,7 +52,7 @@ function enterStep(){
  try{
   if(p.index===0)go(1);
   else if(p.index===1){go(6);lesson(p.id)}
-  else {go(5);loadSong('')}
+  else {go(5);loadSong('');studioTab('play')}
  }finally{routing=false}
  p.remaining=p.parts[p.index]*60000;p.running=false;
  const coach=$('#coach');coach.hidden=false;
@@ -97,12 +97,12 @@ function tapBeat(){
  if(taps.length<2){$('#tapInfo').textContent='Continue marcando o pulso…';return}
  const bpm=Math.round(60000*(taps.length-1)/(now-taps[0]));
  if(bpm<40||bpm>200){taps=[now];$('#tapInfo').textContent='Marque entre 40 e 200 BPM.';return}
- halt();$('#speedB').value=bpm;$('#tapInfo').textContent=bpm+' BPM · '+taps.length+' toques'
+ setBandTempo(bpm,true);$('#tapInfo').textContent=bpm+' BPM · '+taps.length+' toques'
 }
 function renderBeat(list,bar,beat){
  if(!$('#stage')?.open)return;
  $('#nowChord').textContent=list[bar];$('#afterChord').textContent=list[(bar+1)%list.length];
- $('#meter').textContent='Compasso '+(bar+1)+' de '+list.length+' · '+$('#speedB').value+' BPM';
+ $('#meter').textContent='Compasso '+(bar+1)+' de '+list.length+' · '+bandTempo+' BPM';
  document.querySelectorAll('#dots i').forEach((el,i)=>el.classList.toggle('pulse',i===beat))
 }
 function openStage(){

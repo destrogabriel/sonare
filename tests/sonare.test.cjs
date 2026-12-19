@@ -10,7 +10,7 @@ const context = vm.createContext({
     querySelector(s) { return elements[s] ??= {querySelectorAll: () => []}; }
   }
 });
-for (const file of ['samples.js','band.js','app.js','practice.js','school.js','ear.js','listening.js','worship.js','service.js','vocal.js','follow.js','studio.js']) {
+for (const file of ['samples.js','band.js','app.js','practice.js','school.js','ear.js','listening.js','worship.js','service.js','vocal.js','room.js','follow.js','studio.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..','static',file),'utf8'),context,{filename:file});
 }
 assert.match(elements['#panel'].innerHTML,/Descubra o tom/);
@@ -201,3 +201,36 @@ const empty=followVoice.tracker();
 for(let i=0;i<300;i++)assert.equal(empty(i%3===0?null:4).chords,null)
 `,context)
 console.log('OK - tom fixo, alterações manuais, notas isoladas e pausas')
+vm.runInContext(`
+for(let k=0;k<24;k++){
+ const listen=roomMusic.listener(),triads=vocal.triadsFor(k);
+ const chords=(k<12?[0,4,5,3]:[0,5,2,6]).map(i=>triads.find(c=>c.i===i));
+ let state;
+ for(const c of chords){
+  const x=Array(12).fill(.002);
+  c.ns.forEach((n,j)=>x[n]+=[.45,.29,.236][j]);
+  for(let i=0;i<24;i++)state=listen({x,mixed:true},null)
+ }
+ assert.equal(state.locked?.key,k);
+ assert.equal(state.locked.chords.join(' '),chords.map(c=>c.name).join(' '));
+ assert.equal(state.current.name,chords[3].name);
+ for(let j=0;j<9;j++)state=listen(null,null);
+ assert.equal(state.current,null);
+ assert.equal(state.locked.key,k)
+}
+assert.equal(roomMusic.spectrum(new Float32Array(4096).fill(-100),48000/8192),null)
+`,context);
+console.log('OK - 24 progressões em mistura, acorde ativo e silêncio')
+vm.runInContext(`
+setBandTempo(60,true);
+assert.equal(bandTempo,60);
+setBandTempo(1);
+assert.equal(bandTempo,60);
+setBandTempo(120,true);
+assert.equal(60/bandTempo,.5);
+nudge(5);
+assert.equal(bandTempo,125);
+assert.equal($('#stageTempo').textContent,'125 BPM');
+nudge(100);assert.equal(bandTempo,200);
+nudge(-300);assert.equal(bandTempo,40)
+`,context);

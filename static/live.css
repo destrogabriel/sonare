@@ -34,35 +34,65 @@
 #voiceResults section p{color:#68efcf;font-size:18px;font-weight:600}
 #vocal [hidden]{display:none}
 #voiceStatus{font-size:14px;margin:10px 0}
-#follow{width:min(560px,96vw);max-height:92dvh;color:#f7f6ff;background:#151627;border:1px solid #484765;border-radius:22px;padding:clamp(14px,4vw,24px);overflow:auto}
-#follow::backdrop{background:#080812df}
-#follow h2{margin:0;font-size:18px}
-#follow #followKey{margin-bottom:0}
-#follow .row{margin-bottom:14px}
-#follow button{padding:11px 12px}
-#follow button:disabled{opacity:.55}
-#following{background:linear-gradient(135deg,#312754,#1e2139);border-radius:18px;padding:16px}
-#following strong{font-size:19px;letter-spacing:0}
 header{padding-top:calc(14px + env(safe-area-inset-top))}
 @media(max-width:850px){
  header nav{grid-template-columns:repeat(6,minmax(0,1fr));padding:7px 4px calc(10px + env(safe-area-inset-bottom));background:#151626;gap:2px}
  header nav button{font-size:clamp(9px,2.8vw,12px);gap:6px;padding:8px 0;letter-spacing:-.15px}
  body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
-#band .discover{margin-top:0;padding:clamp(18px,5vw,28px);background:radial-gradient(ellipse at right top,#453675,transparent 70%),#201c39}
-#band .discover p{max-width:46ch;color:#d6d1ee}
-#startListening,#usePhrase{width:100%;min-height:48px}
 .studioLinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
 .studioLinks button{padding:13px 7px}
 .studioBox{background:#171927;border:1px solid var(--line);border-radius:16px;padding:0 16px;margin:10px 0}
 .studioBox summary,.reference summary,#followOptions summary{cursor:pointer;padding:16px 0}
 .studioBox[open]{padding-bottom:18px}
-#follow #tonic{font-size:clamp(28px,8vw,44px);margin:4px 0 14px;letter-spacing:-1px}
-#phraseTime{width:100%;accent-color:var(--mint)}
-#sequence{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
-#sequence b{display:grid;place-items:center;min-height:54px;border:1px solid #6b6495;border-radius:10px;color:var(--mint);background:#151329;font-size:clamp(17px,5vw,26px)}
-#fingering{color:#e0dcff;font-size:14px;margin-top:12px}
-#followStatus{font-size:14px;margin:12px 0}
 #follow .padChoice{color:#fff;margin:14px 0 8px}
 #followPad{height:18px;width:18px;vertical-align:middle}
 #follow [hidden]{display:none}
+#band{max-width:650px;margin:auto}
+#band [hidden],#band #follow [hidden]{display:none}
+.studioNav{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border-radius:15px;background:#191b2b;margin:0 0 16px}
+.studioNav button{border:0;padding:12px 2px;color:#b2b4d0;background:none}
+.studioNav [aria-pressed=true]{color:white;background:#393455;box-shadow:0 2px 6px #0003}
+#band #follow{background:radial-gradient(ellipse at 50% 22%,#262547,transparent 65%),#171928;padding:clamp(14px,4vw,24px)}
+.listenTop{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#b7b9d3}
+#phase{letter-spacing:1.5px;font-size:11px;font-weight:700}
+#liveFlag:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:currentColor}
+.listening #liveFlag{color:var(--mint)}
+#following{text-align:center;margin:25px 0 12px}
+#wave{display:flex;align-items:center;justify-content:center;gap:5px;margin:36px 0 18px}
+#wave i{background:var(--mint);width:4px;border-radius:10px}
+#wave i:nth-child(3n){background:#afa1ff}
+#tonic{font-size:clamp(28px,7vw,38px);letter-spacing:-1px;margin:0 0 16px}
+#phraseTime{width:100%;accent-color:var(--mint)}
+#sequence{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 20px}
+#sequence b{background:#141524;border:1px solid #45475f;border-radius:13px;padding:16px 0;font-size:clamp(18px,5vw,24px)}
+#sequence .active{background:var(--mint);border-color:transparent;color:#09231f}
+#liveRead{display:grid;grid-template-columns:1fr 1fr}
+#liveRead b{display:block;color:var(--mint);font-size:25px}
+#liveRead div+div{border-left:1px solid #43455b}
+#liveRead div+div b{color:#c6afff}
+#fingering{font-size:14px;margin-top:10px}
+#followStatus{font-size:14px;max-width:36ch;text-align:center;margin:0 auto 20px}
+.listenControls,.transport{display:flex;gap:8px}
+.listenControls button,.transport button:first-child{flex:1}
+#band .listenControls button{padding:14px 6px}
+#usePhrase,#saveSong,#fullStage{width:100%;margin-top:10px}
+#followOptions summary{padding:18px 0 0;color:#bfbfda;font-size:14px}
+#followOptions[open] summary{padding-bottom:14px}
+#band .row label{min-width:0}
+#band input,#band select{min-width:0}
+#band #player select{font-size:14px;text-overflow:ellipsis}
+#band #chart{font-size:20px;letter-spacing:1px}
+#band #bars:empty,#notice:empty{display:none}
+.bpmRow{display:flex;gap:7px;align-items:center;justify-content:center;margin:12px 0}
+#band .bpmRow button{min-width:40px;padding:11px;font-size:16px}
+#band .bpmRow label{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;flex:1}
+#band .bpmRow #speedB{margin:0;padding:6px 0;width:60px;font-size:22px;text-align:center;font-weight:bold;background:none;border:0;color:var(--mint);appearance:textfield}
+#speedB::-webkit-inner-spin-button{appearance:none}
+#tapInfo:not(:empty){display:block;margin-bottom:12px;text-align:center}
+#band #player .transport button{padding:14px}
+#band .studioLinks{margin-top:14px}
+#band .studioBox .ensemble label{min-width:0}
+#band .studioBox select{font-size:14px}
+#band #stage .bpmRow{justify-content:center}
+@media(max-width:365px){#band .bpmRow button{padding:9px;font-size:13px}#band .bpmRow #speedB{width:42px;font-size:18px}.bpmRow{gap:3px}#band .listenControls button{font-size:12px}}

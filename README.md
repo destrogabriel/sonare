@@ -1,14 +1,16 @@
-# Sonare 2.9.1
+# Sonare 2.9.2
 
-## Acompanhamento ao vivo
+## Estúdio
 
-Em Estúdio, toque em Ouvir e sugerir acordes e cante uma frase solo. A análise espera pelo menos sete segundos, ignora notas isoladas e procura concordância entre leituras. Com pouca variação ou ruído, pode levar mais tempo. A tonalidade e os quatro acordes ficam fixos durante as pausas. Analisar de novo reinicia a escuta. Em Ajustar tom e acompanhamento, escolha outro tom para recalcular os acordes da mesma frase. Usar na base substitui as cifras em edição.
+- **Escutar** usa o microfone para analisar voz solo ou som ambiente com instrumentos. Aponte para a caixa e aguarde uma frase com variação harmônica, geralmente de 7 a 12 segundos. Com ruído ou pouca variação pode demorar mais. A análise local compara picos de frequência e tríades, fixa a tonalidade provável e propõe quatro acordes. A cifra em destaque acompanha o acorde detectado quando ele faz parte da sequência. A nota predominante pode pertencer a qualquer instrumento ou à voz. Não há separação de fontes.
+- **Ensaiar** permite editar a sequência. O andamento de 40 a 200 BPM altera a banda em execução. Digite o valor, use os botões de cinco em cinco ou pressione Marcar pelo menos duas vezes no pulso. O pad sustentado não tem pulso próprio. Abra Instrumentos e mixagem para mudar os timbres.
+- **Repertório** permite carregar e salvar músicas e assistir ao vídeo de referência. O BPM do Sonare não altera o YouTube.
 
-O pad opcional acompanha a voz com variações dentro do tom escolhido. Use fones e mantenha o app em primeiro plano. O microfone desliga ao parar ou fechar. Apenas as alturas da frase ficam temporariamente na memória. As cifras sugerem uma harmonização possível.
+O tom se mantém durante as pausas. Reanalisar inicia outra leitura. Em Ajustes da escuta, escolha outro tom ou ative o pad usando fones. Ensaiar esta sequência substitui as cifras em edição. Parar a escuta ou mudar de aba desliga o microfone. As cifras são sugestões.
 
-## Comparar dois tons
+## Analisar voz solo
 
-Em Estúdio, abra Comparar dois tons e permita o microfone. Cante uma melodia solo por 10 a 20 segundos com pulso regular e termine na nota de repouso. O modo estima tons maiores e menores e encerra a escuta em até 25 segundos. O áudio é processado localmente. Cada parte de um quarto da frase recebe uma tríade sugerida de acordo com as notas cantadas. Não há detecção de compasso ou transcrição exata. Compare as duas opções, escolha Usar na base para substituir o tom e as cifras em edição e ajuste o BPM. Salve a música manualmente se desejar.
+Em Escutar, abra Outras formas de analisar, selecione Analisar voz solo e permita o microfone. Cante uma melodia solo por 10 a 20 segundos com pulso regular e termine na nota de repouso. O modo estima tons maiores e menores e encerra a escuta em até 25 segundos. O áudio é processado localmente. Cada parte de um quarto da frase recebe uma tríade sugerida de acordo com as notas cantadas. Não há detecção de compasso ou transcrição exata. Compare as duas opções, escolha Usar na base para substituir o tom e as cifras em edição e ajuste o BPM. Salve a música manualmente se desejar.
 
 No cabeçalho, escolha **Ajustes** para definir o instrumento e o estilo padrão do Estúdio neste aparelho. O controle Ocultar notas alterna as legendas do braço e das teclas nas aulas e nos exercícios.
 

@@ -20,37 +20,66 @@ function videoCode(link){
   return /^[a-zA-Z0-9_-]{11}$/.test(id||'')?id:null
  }catch{return null}
 }
+let bandTempo=76;
+function setBandTempo(value,commit=false){
+ const v=Math.round(Number(value));
+ if(v>=40&&v<=200)bandTempo=v;
+ if(commit)$('#speedB').value=bandTempo;
+ $('#stageTempo').textContent=bandTempo+' BPM'
+}
+function nudge(delta){
+ setBandTempo(Math.max(40,Math.min(200,bandTempo+delta)),true);taps=[];$('#tapInfo').textContent=''
+}
+function studioTab(tab){
+ halt();analysisId++;$('#video').replaceChildren();
+ for(const name of ['listen','play','songs']){
+  $('#studio-'+name).hidden=name!==tab;
+  $('#tab-'+name).setAttribute('aria-pressed',String(name===tab))
+ }
+ window.scrollTo(0,0)
+}
 function band(){
+ followVoice.init();
  librarySongs??=JSON.parse($('#songs-data').textContent);
- $('#panel').innerHTML=`<div id="band">${followVoice.ui()}
- <div class="studioLinks">${vocal.ui()}${btn('Simulador de culto','servicePractice.start()')}</div>
- <details class="studioBox" id="repertoire"><summary>Repertório e vídeo</summary><label>Meu repertório<select id="saved" onchange="loadSong(this.value)"></select></label>
- <label>Nome da música<input id="title" maxlength="100" placeholder="Ensaio de domingo"></label>
- <label>Link do YouTube (opcional)<input id="link" type="url" placeholder="https://youtu.be/…" oninput="$('#video').replaceChildren()"></label>
- <button onclick="showVideo()">Abrir vídeo</button><div id="video"></div><small>Use o vídeo como referência. Pause antes de tocar a base. O link sozinho não fornece o tom.</small></details>
- <details class="studioBox"><summary>Analisar arquivo de áudio</summary><p>Selecione um áudio que você tenha autorização para usar. A análise é feita neste aparelho, sem enviar o arquivo.</p>
- <input aria-label="Áudio para análise" type="file" accept="audio/*" id="file" onchange="analyse(this.files[0])">
- </details><section><h2>Base para ensaio</h2><div class="hint" id="estimate" role="status"></div>
- <div class="row"><label>Tom da base<select id="tonal" onchange="shiftKey(+this.value)"></select></label>
- <button onclick="referenceTone()">Ouvir acorde</button></div>
- <small>Compare com o fim da música. Mudar o tom transpõe a sequência abaixo.</small><br><br><label>Acordes · um compasso por cifra<input id="chart" maxlength="256" oninput="halt()"></label>
+ $('#panel').innerHTML=`<div id="band">
+ <div class="studioNav" role="group" aria-label="Estúdio">${['listen','play','songs'].map((id,i)=>'<button id="tab-'+id+'" aria-pressed="'+(!i)+'" onclick="studioTab(this.id.slice(4))">'+['Escutar','Ensaiar','Repertório'][i]+'</button>').join('')}</div>
+ <div id="studio-listen">${followVoice.ui()}
+ <details class="studioBox"><summary>Outras formas de analisar</summary>
+ ${vocal.ui()}<label>Arquivo de áudio<input type="file" accept="audio/*" id="file" onchange="analyse(this.files[0])"></label>
+ <div class="hint" id="estimate" role="status"></div></details></div>
+ <div id="studio-songs" hidden><section id="repertoire"><h2>Meu repertório</h2>
+ <label>Música<select id="saved" onchange="loadSong(this.value)"></select></label>
+ <label>Nome<input id="title" maxlength="100" placeholder="Ensaio de domingo"></label>
+ <label>YouTube · opcional<input id="link" type="url" placeholder="https://youtu.be/…" oninput="$('#video').replaceChildren()"></label>
+ <div class="row"><button onclick="showVideo()">Abrir vídeo</button><button class="primary" onclick="studioTab('play')">Ensaiar</button></div><div id="video"></div>
+ <small>O vídeo tem andamento próprio. O BPM controla a banda do Sonare.</small>
+ <button id="saveSong" onclick="writeSong()">Salvar música</button></section></div>
+ <div id="studio-play" hidden><section id="player"><div class="row"><label>Tom<select id="tonal" onchange="shiftKey(+this.value)"></select></label>
+ <label>Ritmo<select id="groove" onchange="halt()">${styleOptions()}</select></label></div>
+ <label>Cifras · um compasso por acorde<input id="chart" maxlength="256" oninput="halt()"></label>
+ <div id="bars"></div>
+ <div class="bpmRow"><button onclick="nudge(-5)" aria-label="Diminuir 5 BPM">−</button>
+ <label><input type="number" inputmode="numeric" min="40" max="200" id="speedB" oninput="setBandTempo(this.value);taps=[];document.getElementById('tapInfo').textContent=''" onchange="setBandTempo(this.value,true)"> BPM</label>
+ <button onclick="nudge(5)" aria-label="Aumentar 5 BPM">+</button>
+ <button onclick="tapBeat()" aria-label="Marcar BPM com toques">Marcar</button></div><small id="tapInfo"></small>
+ <div class="transport"><button class="primary" onclick="backing()">Tocar base</button><button onclick="halt()">Parar</button></div>
+ <button id="fullStage" onclick="openStage()">Modo ensaio</button>
+ </section>
+ <details class="studioBox"><summary>Progressões e tom</summary>
  <div class="row"><button onclick="preset(0)">Louvor</button><button onclick="preset(1)">Adoração</button><button onclick="preset(2)">Vamp</button></div>
- <p>Separe por espaços. Use até 32 cifras, como G D Em7 C. As sugestões são exemplos, não uma transcrição do vídeo.</p>
- <div class="row"><label>Andamento em BPM<input id="speedB" type="number" min="40" max="200" oninput="halt()"></label>
- <label>Ritmo · 4/4<select id="groove" onchange="halt()">${styleOptions()}</select></label></div>
+ <button onclick="referenceTone()">Ouvir acorde</button></details>
+ <details class="studioBox"><summary>Instrumentos e mixagem</summary>
  <div class="row"><label><input type="checkbox" id="pianoPart">Piano</label><label><input type="checkbox" id="bassPart">Baixo</label><label><input type="checkbox" id="drumPart" checked>Bateria</label></div>
- ${worship.ui()}${mixUI()}
- <div class="row"><button onclick="tapBeat()">Marcar BPM</button><small id="tapInfo">Toque no botão no ritmo da música.</small></div>
- <button onclick="openStage()">Modo ensaio</button>
+ ${worship.ui()}${mixUI()}</details>
+ <div class="studioLinks">${btn('Simulador de culto','servicePractice.start()')}${btn('Salvar no repertório',"studioTab('songs')")}</div>
  <dialog id="stage" aria-label="Modo ensaio" oncancel="event.preventDefault();closeStage()">
  <div class="row"><small id="meter"></small><button onclick="closeStage()">Voltar</button></div>
  <div class="label">AGORA</div><div id="nowChord">—</div>
  <div id="dots"><i></i><i></i><i></i><i></i></div>
  <p>Próximo acorde</p><div id="afterChord">—</div>
+ <div class="bpmRow"><button onclick="nudge(-5)" aria-label="Diminuir 5 BPM">−</button><b id="stageTempo"></b><button onclick="nudge(5)" aria-label="Aumentar 5 BPM">+</button></div>
  <button id="stagePlay" class="primary" onclick="stageToggle()">▶ Tocar</button>
- </dialog>
- <div id="bars"></div><div class="row"><button class="primary" onclick="backing()">▶ Tocar base</button><button onclick="halt()">■ Parar</button><button id="saveSong" onclick="writeSong()">Salvar música</button></div><div class="hint" id="notice" role="status"></div>
- <small>O repertório guarda título, link, tom, cifras e BPM. A mixagem e os timbres ficam salvos neste aparelho.</small></section></div>`;
+ </dialog></div><div class="hint" id="notice" role="status"></div></div>`;
  for(let i=0;i<24;i++)$('#tonal').add(new Option(N[i%12]+(i<12?' maior':' menor'),i));
  soundInfo();refreshList();loadSong(editing?.id||'')
 }
@@ -65,7 +94,7 @@ function loadSong(id){taps=[];
  $('#link').value=editing?.video?'https://youtu.be/'+editing.video:'';
  $('#video').replaceChildren();$('#estimate').textContent='';$('#file').value='';
  $('#tonal').value=currentKey=editing?.key??7;
- $('#chart').value=editing?.chords||'G D Em C';$('#speedB').value=editing?.bpm||76;
+ $('#chart').value=editing?.chords||'G D Em C';setBandTempo(editing?.bpm||76,true);
  $('#pianoPart').checked=bass;$('#bassPart').checked=!bass;$('#drumPart').checked=true;
  $('#notice').textContent=''
 }
@@ -111,7 +140,7 @@ function tempoValue(){
 async function writeSong(){
  const out=$('#notice'),button=$('#saveSong');
  try{
- if(!$('#title').value.trim()){$('#repertoire').open=true;$('#title').focus()}
+ if(!$('#title').value.trim()){$('#title').focus()}
  const title=$('#title').value.trim(),video=videoCode($('#link').value);
  if(!title||video===null)throw Error('Informe o nome e confira o link, se preenchido.');
  const obj={id:editing?.id??null,title,video,key:currentKey,chords:chart().join(' '),bpm:tempoValue()};
@@ -133,7 +162,8 @@ function drum(t,kick,snare){
 }
 function backing(){
  halt();try{
- const base=chart(),list=worship.arrangement(base,currentKey),beat=60/tempoValue(),rhythm=$('#groove').selectedIndex;
+ const base=chart(),list=worship.arrangement(base,currentKey),rhythm=$('#groove').selectedIndex;
+ setBandTempo(tempoValue(),true);
  if(!worship.pref.strings&&!worship.pref.pad&&!['pianoPart','bassPart','drumPart'].some(id=>$('#'+id).checked))throw Error('Ative pelo menos um instrumento.');
  const cells=list.map(x=>{const el=document.createElement('span');el.textContent=x;$('#bars').append(el);return el});
  audio();setupMixer();if(worship.pref.pad)worship.sustain(currentKey);$('#notice').textContent='Base em repetição';let next=ctx.currentTime+.05,j=0;
@@ -145,6 +175,8 @@ function backing(){
   cueTimer=setTimeout(()=>{halt();playingStage=false;$('#stagePlay').textContent='▶ Tocar';$('#notice').textContent='Arranjo concluído.'},Math.max(0,next-ctx.currentTime)*1000);
   return
  }
+ // Read the current tempo for every eighth note, preserving the bar position.
+ const beat=60/bandTempo;
  const t=Math.max(0,next-ctx.currentTime),b=j%8,bar=Math.floor(j/8)%list.length,c=parseChord(list[bar]);
  if(b%2===0)cueTimer=setTimeout(()=>{
  cells.forEach((el,i)=>el.classList.toggle('current',i===bar));
@@ -207,7 +239,7 @@ async function analyse(file){
  out.textContent=(first.score<.55||first.score-second.score<.08?'Resultado incerto. Compare as opções.':'Sugestões em ordem de afinidade. Confirme de ouvido.')+' ';
  for(const {k} of [first,second]){
  const b=document.createElement('button');b.textContent=$('#tonal').options[k].text;
- b.onclick=()=>{shiftKey(k);referenceTone()};out.append(b)
+ b.onclick=()=>{studioTab('play');shiftKey(k);referenceTone()};out.append(b)
  }
  }catch(e){out.textContent=e.name==='EncodingError'?'Áudio incompatível. Tente MP3 ou WAV.':e.message}
 }

@@ -69,7 +69,7 @@ const vocal=(()=>{
   }
   return paths.sort((a,b)=>b.score-a.score)[0].chords
  }
- const ui=()=>`<button onclick="vocal.open()">Comparar dois tons</button>
+ const ui=()=>`<button onclick="vocal.open()">Analisar voz solo</button>
  <dialog id="vocal" aria-labelledby="voiceTitle" onclose="vocal.cancel()">
  <div class="row"><div class="label">ESTÚDIO · VOZ</div><button onclick="document.getElementById('vocal').close()">Fechar</button></div>
  <h2 id="voiceTitle">Cantar e descobrir</h2>
@@ -90,13 +90,20 @@ const vocal=(()=>{
   frames=[]
  }
  function cancel(){stop()}
- async function microphone(token,out){
+ async function microphone(token,out,room=false){
    const input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
    if(token!==session||!out.isConnected){input.getTracks().forEach(t=>t.stop());return}
    stream=input;
    const analyser=ctx.createAnalyser();
    analyser.fftSize=ctx.sampleRate>60000?8192:4096;
-   ctx.createMediaStreamSource(input).connect(analyser);
+   const source=ctx.createMediaStreamSource(input);source.connect(analyser);
+   let spectrum;
+   if(room){
+    const fft=ctx.createAnalyser();fft.fftSize=ctx.sampleRate>60000?16384:8192;
+    fft.smoothingTimeConstant=.2;source.connect(fft);
+    const db=new Float32Array(fft.frequencyBinCount);
+    spectrum=()=>{fft.getFloatFrequencyData(db);return roomMusic.spectrum(db,ctx.sampleRate/fft.fftSize)}
+   }
    const data=new Float32Array(analyser.fftSize);
    let previous=null;
    stream.getAudioTracks()[0].onended=()=>{if(token===session){stop();out.textContent='Microfone desconectado.'}};
@@ -105,7 +112,7 @@ const vocal=(()=>{
     const f=measuredPitch(data,ctx.sampleRate);
     const n=f>=70&&f<=1050?Math.round(69+12*Math.log2(f/440)):null;
     const stable=n!==null&&n===previous?n:null;
-    previous=n;return stable
+    previous=n;return room?{stable,frame:spectrum()}:stable
    }
  }
  async function start(){
@@ -155,7 +162,7 @@ const vocal=(()=>{
  function apply(i){
   const r=results[i];halt();currentKey=r.k;$('#tonal').value=r.k;$('#chart').value=r.chords.join(' ');
   $('#estimate').textContent='Sugestão pela voz · '+keyName(r.k);$('#vocal').close();
-  $('#chart').scrollIntoView({block:'center'})
+  studioTab('play')
  }
  return {ui,open,start,finish,cleanup,cancel,apply,preview,analyseNotes,harmonize,triadsFor,keyName,microphone}
 })();
