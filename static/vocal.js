@@ -2,7 +2,7 @@
 const vocal=(()=>{
  const major=[0,2,4,5,7,9,11],minor=[0,2,3,5,7,8,10];
  const keyName=k=>N[k%12]+(k>=12?' menor':' maior');
- function analyseNotes(frames){
+ function analyseNotes(frames,live=false){
   const notes=frames.filter(n=>n!==null);
   if(notes.length<36||new Set(notes).size<4)return [];
   const counts=Array(12).fill(0);
@@ -18,22 +18,26 @@ const vocal=(()=>{
      score+=w/sum*[1.55,1,1.17,1.04,1.27,1,.94][i]
     }
    });
-   if(notes.at(-1)===root)score+=.14;
-   if(notes[0]===root)score+=.045;
+   if(!live&&notes.at(-1)===root)score+=.14;
+   if(!live&&notes[0]===root)score+=.045;
    return {k,score,fit}
   }).sort((a,b)=>b.score-a.score);
   if(ranks[0].fit<.78)return [];
+  if(live)return ranks.slice(0,2);
   const trimmed=frames.slice(frames.findIndex(n=>n!==null),frames.findLastIndex(n=>n!==null)+1);
   return ranks.slice(0,2).map(x=>({...x,chords:harmonize(trimmed,x.k)}))
  }
  // Find the highest-scoring path through diatonic triads in four equal time slices.
- function harmonize(frames,k){
+ function triadsFor(k){
   const scale=k<12?major:minor;
-  const triads=scale.map((_,i)=>{
+  return scale.map((_,i)=>{
    const ns=[0,2,4].map(j=>(k+scale[(i+j)%7])%12);
    const third=(ns[1]+12-ns[0])%12;
    return {i,ns,name:N[ns[0]]+(third===3?'m':'')}
   }).filter(c=>(c.ns[2]+12-c.ns[0])%12===7);
+ }
+ function harmonize(frames,k){
+  const triads=triadsFor(k);
   let paths=[{last:-1,score:0,chords:[]}];
   for(let j=0;j<4;j++){
    const segment=frames.slice(Math.floor(j*frames.length/4),Math.floor((j+1)*frames.length/4)).filter(n=>n!==null);
@@ -71,6 +75,24 @@ const vocal=(()=>{
   frames=[]
  }
  function cancel(){stop()}
+ async function microphone(token,out){
+   const input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+   if(token!==session||!out.isConnected){input.getTracks().forEach(t=>t.stop());return}
+   stream=input;
+   const analyser=ctx.createAnalyser();
+   analyser.fftSize=ctx.sampleRate>60000?8192:4096;
+   ctx.createMediaStreamSource(input).connect(analyser);
+   const data=new Float32Array(analyser.fftSize);
+   let previous=null;
+   stream.getAudioTracks()[0].onended=()=>{if(token===session){stop();out.textContent='Microfone desconectado.'}};
+   return ()=>{
+    analyser.getFloatTimeDomainData(data);
+    const f=measuredPitch(data,ctx.sampleRate);
+    const n=f>=70&&f<=1050?Math.round(69+12*Math.log2(f/440)):null;
+    const stable=n!==null&&n===previous?n:null;
+    previous=n;return stable
+   }
+ }
  async function start(){
   audio();active=true;frames=[];results=[];
   const token=session,out=$('#voiceStatus');
@@ -78,23 +100,15 @@ const vocal=(()=>{
   $('#voiceStart').hidden=true;$('#voiceEnd').hidden=false;$('#voiceEnd').disabled=true;
   out.textContent='Aguardando o microfone…';
   try{
-   const input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-   if(token!==session||!active){input.getTracks().forEach(t=>t.stop());return}
-   stream=input;
-   const analyser=ctx.createAnalyser();
-   analyser.fftSize=ctx.sampleRate>60000?8192:4096;
-   ctx.createMediaStreamSource(input).connect(analyser);
-   const data=new Float32Array(analyser.fftSize),begin=performance.now();
-   let previous=null,last=null;
-   stream.getAudioTracks()[0].onended=()=>{if(token===session){stop();out.textContent='Microfone desconectado.'}};
+   const readPitch=await microphone(token,out);
+   if(!readPitch)return;
+   const begin=performance.now();
+   let last=null;
    $('#voiceEnd').disabled=false;out.textContent='Ouvindo… cante a melodia.';
    function read(){
     if(token!==session)return;
-    analyser.getFloatTimeDomainData(data);
-    const f=measuredPitch(data,ctx.sampleRate);
-    const n=f>=70&&f<=1050?Math.round(69+12*Math.log2(f/440)):null;
-    const stable=n!==null&&n===previous?n:null;
-    previous=n;frames.push(stable===null?null:stable%12);
+    const stable=readPitch();
+    frames.push(stable===null?null:stable%12);
     if(stable!==last){$('#voicenote').textContent=stable===null?'—':oct(stable)+' · '+names[stable%12];last=stable}
     $('#voiceTime').value=(performance.now()-begin)/1000;
     if(frames.length%16===0){
@@ -128,5 +142,5 @@ const vocal=(()=>{
   $('#estimate').textContent='Sugestão pela voz · '+keyName(r.k);$('#vocal').close();
   $('#chart').scrollIntoView({block:'center'})
  }
- return {ui,open,start,finish,cleanup,cancel,apply,preview,analyseNotes,harmonize}
+ return {ui,open,start,finish,cleanup,cancel,apply,preview,analyseNotes,harmonize,triadsFor,keyName,microphone}
 })();

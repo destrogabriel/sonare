@@ -34,3 +34,22 @@
 #voiceResults section p{color:#68efcf;font-size:18px;font-weight:600}
 #vocal [hidden]{display:none}
 #voiceStatus{font-size:14px;margin:10px 0}
+#follow{width:min(560px,96vw);max-height:92dvh;color:#f7f6ff;background:#151627;border:1px solid #484765;border-radius:22px;padding:clamp(14px,4vw,24px);overflow:auto}
+#follow::backdrop{background:#080812df}
+#follow h2{margin:0;font-size:18px}
+#follow #followKey{margin-bottom:0}
+#follow .row{margin-bottom:14px}
+#follow button{padding:11px 12px}
+#follow button:disabled{opacity:.55}
+#following{background:linear-gradient(135deg,#312754,#1e2139);border-radius:18px;padding:16px}
+#following strong{font-size:19px;letter-spacing:0}
+#sung{color:#d7c9fa;font-size:14px}
+.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.suggestions div{display:flex;flex-direction:column;justify-content:space-between}
+.suggestions small{font-size:11px;letter-spacing:.8px}
+.suggestions b{font-size:clamp(44px,14vw,72px);line-height:1.3;color:var(--mint)}
+.suggestions div+div b{font-size:clamp(30px,10vw,48px);color:#ccb5ff}
+#fingering{font-size:15px;color:#eee8ff;margin-top:10px}
+#followStatus,#trail{margin:14px 0;font-size:14px}
+#follow .padChoice{color:#fff;margin:14px 0 8px}
+#followPad{height:18px;width:18px;vertical-align:middle}

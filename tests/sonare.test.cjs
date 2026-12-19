@@ -10,7 +10,7 @@ const context = vm.createContext({
     querySelector(s) { return elements[s] ??= {querySelectorAll: () => []}; }
   }
 });
-for (const file of ['samples.js','band.js','app.js','practice.js','school.js','ear.js','listening.js','worship.js','service.js','vocal.js','studio.js']) {
+for (const file of ['samples.js','band.js','app.js','practice.js','school.js','ear.js','listening.js','worship.js','service.js','vocal.js','follow.js','studio.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..','static',file),'utf8'),context,{filename:file});
 }
 assert.match(elements['#panel'].innerHTML,/Descubra o tom/);
@@ -153,3 +153,27 @@ for(let k=0;k<24;k++){
 assert.notDeepEqual(vocal.harmonize([0,4,5,9,7,11,0,0],0),vocal.harmonize([0,4,7,11,5,9,0,0],0))
 `,context);
 console.log('OK - melodia em 24 tons, harmonização, silêncio e entradas inconclusivas')
+vm.runInContext(`
+for(let k=0;k<24;k++){
+ const track=followVoice.tracker(k);
+ const triads=vocal.triadsFor(k);
+ let state;
+ for(const c of triads){
+  for(let i=0;i<30;i++)state=track(c.ns[Math.floor(i/5)%3]);
+  assert.equal(state.current.name,c.name);
+  assert.ok(state.next && state.next.i!==state.current.i);
+  assert.equal(state.key,k)
+ }
+ for(let i=0;i<12;i++)state=track(null);
+ assert.equal(state.current,null)
+}
+const autoFollow=followVoice.tracker();
+for(let i=0;i<100;i++)assert.equal(autoFollow(0).key,null);
+let followResult;
+for(let j=0;j<6;j++)for(const n of [0,4,7,5,9,5,7,11,2,0])for(let i=0;i<6;i++)followResult=autoFollow(n);
+assert.equal(followResult.key,0);
+assert.ok(followResult.path.length<=8);
+for(let i=0;i<52;i++)followResult=autoFollow(null);
+assert.equal(followResult.key,null)
+`,context);
+console.log('OK - acompanhamento contínuo, 24 tons, silêncio e retomada')

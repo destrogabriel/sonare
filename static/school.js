@@ -117,7 +117,7 @@ function schoolNote(n,microphone=false){
  showSteps()
 }
 function installHelp(){
- return '<details class="install"><summary>Instalar o Sonare · 2.8.0</summary><p>No iPhone, abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início. No Android, use Instalar aplicativo no menu do Chrome.</p><p>Abra uma vez com internet no app instalado para carregar os sons. Sem conexão, os exercícios funcionam em uma sessão temporária. Para salvar o progresso e acessar o repertório pessoal, entre online.</p><span id="cacheStatus">'+cacheInfo+'</span><button id="installBtn" '+(installRequest?"":"hidden")+' onclick="installRequest?.prompt()">Instalar</button></details>'
+ return '<details class="install"><summary>Instalar o Sonare · 2.9.0</summary><p>No iPhone, abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início. No Android, use Instalar aplicativo no menu do Chrome.</p><p>Abra uma vez com internet no app instalado para carregar os sons. Sem conexão, os exercícios funcionam em uma sessão temporária. Para salvar o progresso e acessar o repertório pessoal, entre online.</p><span id="cacheStatus">'+cacheInfo+'</span><button id="installBtn" '+(installRequest?"":"hidden")+' onclick="installRequest?.prompt()">Instalar</button></details>'
 }
 if(typeof window!=='undefined'){
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installRequest=e;if($('#installBtn'))$('#installBtn').hidden=false});

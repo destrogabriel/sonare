@@ -1,4 +1,10 @@
-# Sonare 2.8.0
+# Sonare 2.9.0
+
+## Acompanhamento ao vivo
+
+Em Estúdio, abra Acompanhamento ao vivo. Aproxime o microfone de uma voz solo e toque em Iniciar ao vivo. Aguarde uma frase variada ou selecione uma tonalidade. Fixar tom evita mudanças durante a música. A análise local usa uma janela móvel. O ponto de interrogação indica dúvida sobre a tonalidade. O acorde atual combina as notas recentes e a harmonia anterior. O próximo é uma possibilidade baseada em progressões usuais. A melodia sozinha admite outras harmonizações.
+
+O baixo mostra fundamental e quinta. O teclado mostra as notas da tríade. Com fones, ative o pad para ouvir o acompanhamento. O som reage à voz com um pequeno atraso. Uma pausa silencia o pad e uma pausa longa reinicia a detecção automática. Mantenha o app aberto em primeiro plano. Parar ou fechar encerra o microfone. A sequência recente é temporária.
 
 ## Cantar e descobrir
 

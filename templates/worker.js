@@ -1,4 +1,4 @@
-const cacheName='sonare-public-2.8.0';
+const cacheName='sonare-public-2.9.0';
 const assets=['/offline/','/manifest.webmanifest',{% for asset in assets %}'{{ asset|escapejs }}',{% endfor %}];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
