@@ -234,3 +234,31 @@ assert.equal($('#stageTempo').textContent,'125 BPM');
 nudge(100);assert.equal(bandTempo,200);
 nudge(-300);assert.equal(bandTempo,40)
 `,context);
+vm.runInContext(`
+for(const rate of [44100,48000]){
+ const fast=followVoice.tracker(0);
+ for(const midi of [59,60,62,60]){
+  const hz=440*2**((midi-69)/12);
+  const input=Float32Array.from({length:4096},(_,i)=>{
+   const t=i/rate*2*Math.PI*hz;
+   return .2*Math.sin(t)+.08*Math.sin(2*t)+.04*Math.sin(3*t)
+  });
+  const n=Math.round(69+12*Math.log2(measuredPitch(input,rate)/440));
+  assert.equal(n,midi);
+  for(let tick=0;tick<6;tick++){
+   const s=fast(n%12);
+   assert.ok(!s.current||s.current.ns.includes(n%12));
+   if(n===60&&tick>=1)assert.equal(s.current.name,'C')
+  }
+ }
+}
+const switches=roomMusic.listener();
+for(const root of [11,0,2,0,7,0]){
+ const x=Array(12).fill(0);
+ for(const delta of [0,4,7])x[(root+delta)%12]=1/3;
+ const a=switches({x,mixed:true},0),b=switches({x,mixed:true},0);
+ assert.ok(!a.current||a.current.name===N[root]);
+ assert.equal(b.current.name,N[root])
+}
+`,context)
+console.log('OK - Si, Dó, Ré, Dó em duas taxas de áudio e trocas rápidas de acordes')

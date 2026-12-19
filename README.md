@@ -1,4 +1,6 @@
-# Sonare 2.9.2
+# Sonare 2.9.3
+
+Na escuta ao vivo, a nota detectada aparece primeiro. Uma voz solo permite sugerir vários acordes para uma mesma nota. Com a banda tocando, o app tenta reconhecer tríades maiores e menores pelo conjunto de frequências. Inversões e baixos alternativos não são identificados. Durante uma troca, o traço indica que a nova leitura ainda não foi confirmada.
 
 ## Estúdio
 

@@ -19,7 +19,7 @@ const followVoice=(()=>{
   return triads.find(c=>c.i!==path.at(-1))
  }
  function tracker(fixed=null,phrase=null){
-  let key=fixed,window=[],current=null,path=[],quiet=0,candidate=null,votes=0,age=0;
+  let key=fixed,window=[],current=null,path=[],quiet=0,candidate=null,votes=0,held=0,previous=null;
   // Each sample covers about 80 ms. Commit only after a stable phrase.
   let count=0,proposals=[],chords=null,alternative=null,uncertain=false;
   function arrange(){
@@ -30,7 +30,7 @@ const followVoice=(()=>{
   return note=>{
    window.push(note);if(window.length>170)window.shift();
    quiet=note===null?quiet+1:0;
-   if(quiet===12){current=null;votes=0;age=0}
+   if(quiet>=2){current=null;votes=held=0;previous=candidate=null}
    if(quiet===50&&!chords){window=[];proposals=[];count=0}
    if(!chords&&window.some(n=>n!==null))count++;
    if(!chords&&count>=60&&count%8===0){
@@ -49,23 +49,25 @@ const followVoice=(()=>{
     }
    }
    if(key!==null&&note!==null){
-    age++;
-    const recent=window.slice(-14).filter(n=>n!==null);
-    if(recent.length>=5){
-     const expected=path.length?predict(key,path).i:0;
-     const ranked=vocal.triadsFor(key).map(c=>{
-      const fit=recent.reduce((sum,n,j)=>sum+(j+1)*(c.ns.includes(n)?1:0),0)/(recent.length*(recent.length+1)/2);
-      const common=(key<12?[0,3,4,5]:[0,2,5,6]).includes(c.i);
-      const bonus=(c.i===current?.i ? .18 : 0)+(c.i===0 ? .10 : 0)
-       +(c.ns[0]===note ? .07 : 0)+(c.i===expected ? .11 : 0)+(common ? .12 : 0);
-      return {...c,fit,score:fit+bonus}
-     }).sort((a,b)=>b.score-a.score);
-     const best=ranked[0];
+    // The key needs a phrase. A live suggestion must match the current note.
+    held=previous===note?held+1:1;previous=note;
+    if(current&&!current.ns.includes(note))current=null;
+    const recent=window.slice(-6).filter(n=>n!==null);
+    const expected=path.length?predict(key,path).i:0;
+    const phraseNotes=new Set(window.slice(-15).filter(n=>n!==null));
+    const choices=vocal.triadsFor(key).filter(c=>c.ns.includes(note));
+    const best=choices.map(c=>{
+     const fit=recent.reduce((sum,n,j)=>sum+(c.ns.includes(n)?2**j:0),0)/(2**recent.length-1);
+     const bonus=(c.i===current?.i ? .12 : 0)+(c.i===expected ? .08 : 0)
+       +(c.i===0 ? .04 : 0)+(c.ns[0]===note ? (held>=3 ? .30 : .08) : 0);
+     const arpeggio=phraseNotes.size===3&&c.ns.every(n=>phraseNotes.has(n));
+     return {...c,score:fit+bonus+(arpeggio ? .6 : 0)}
+    }).sort((a,b)=>b.score-a.score)[0];
+    if(!best){current=null;candidate=null;votes=0}
+    else{
      if(best.i!==candidate){votes=0;candidate=best.i}
-     votes++;
-     if(best.fit<.4){current=null;votes=0}
-     else if(best.fit>=.62&&votes>=3&&best.i!==current?.i&&(!current||age>=11)){
-      current=best;age=0;
+     if(++votes>=2&&best.i!==current?.i){
+      current=best;
       if(path.at(-1)!==best.i)path.push(best.i);
       if(path.length>8)path.shift()
      }
@@ -85,7 +87,7 @@ const followVoice=(()=>{
  <h2 id="tonic">Qual é o tom?</h2>
  <progress id="phraseTime" max="88" value="0" aria-label="Análise inicial" hidden></progress>
  <div id="phrase" hidden><small>PROGRESSÃO SUGERIDA</small><div id="sequence"></div></div>
- <div id="liveRead" hidden><div><small>Acorde provável</small><b id="liveChord">—</b></div><div><small id="noteLabel">Nota em destaque</small><b id="liveNote">—</b></div></div>
+ <div id="liveRead" hidden><div><small id="noteLabel">Nota detectada</small><b id="liveNote">—</b></div><div><small id="chordLabel">Acorde sugerido</small><b id="liveChord">—</b></div></div>
  <div id="fingering"></div></div>
  <p id="followStatus" role="status">Aponte o celular para a caixa ou para quem canta. Escute de 7 a 12 segundos.</p>
  <div class="listenControls"><button id="followToggle" class="primary" onclick="followVoice.toggle()">Iniciar escuta</button><button id="againLive" hidden onclick="followVoice.restart()">Reanalisar</button></div>
@@ -130,6 +132,7 @@ const followVoice=(()=>{
   $('#phraseTime').hidden=ready;$('#phraseTime').value=count;
   $('#phrase').hidden=$('#usePhrase').hidden=!ready;
   updateText('#noteLabel',mixed?'Nota predominante':'Nota detectada');
+  updateText('#chordLabel',mixed?'Acorde provável':'Acorde sugerido');
   const majorKey=key===null?null:key<12?key:(key+3)%12;
   const pitchName=n=>majorKey===null?N[n]:keys[majorKey][scale.indexOf((n-majorKey+12)%12)]||N[n];
   updateText('#liveNote',note===null?'—':pitchName(note%12)+(Math.floor(note/12)-1));
@@ -149,7 +152,7 @@ const followVoice=(()=>{
   const message=quiet>=12?(ready?'Sem som. Tom e sequência mantidos.':'Aguardando som…'):
     ready&&uncertain?'Tom incerto. Compare com '+vocal.keyName(alternative)+'.':
     count>=88&&!ready?'Ainda há dúvida. Continue ou escolha o tom nos ajustes.':
-    mixed?'A nota pode vir da voz ou de um instrumento.':ready?'O destaque acompanha o acorde sugerido.':'Ouvindo a frase musical…';
+    mixed?'A nota pode vir da voz ou de um instrumento.':ready?'Uma mesma nota pode combinar com vários acordes.':'Ouvindo a frase musical…';
   if(running)updateText('#followStatus',message);
   sound()
  }
@@ -196,7 +199,10 @@ const followVoice=(()=>{
     state.current=c;state.quiet=room.quiet
    }
   }else state={...state,count:room.count,quiet:room.quiet,current:null};
-  note=mixed?frame?.prominent??null:stable;
+  // Use the fundamental for a clearly isolated voice, even after the band drops out.
+  const isolated=stable!==null&&(!frame||frame.x[stable%12]>.68);
+  note=mixed&&!isolated?frame?.prominent??null:stable;
+  if(isolated&&state.current&&!state.current.ns.includes(stable%12))state.current=null;
   render()
  }
  async function toggle(){

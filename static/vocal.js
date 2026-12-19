@@ -100,7 +100,7 @@ const vocal=(()=>{
    let spectrum;
    if(room){
     const fft=ctx.createAnalyser();fft.fftSize=ctx.sampleRate>60000?16384:8192;
-    fft.smoothingTimeConstant=.2;source.connect(fft);
+    fft.smoothingTimeConstant=.05;source.connect(fft);
     const db=new Float32Array(fft.frequencyBinCount);
     spectrum=()=>{fft.getFloatFrequencyData(db);return roomMusic.spectrum(db,ctx.sampleRate/fft.fftSize)}
    }

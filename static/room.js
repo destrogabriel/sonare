@@ -81,7 +81,7 @@ const roomMusic=(()=>{
   let samples=[],decisions=[],last=null,candidate=null,votes=0,quiet=0,locked=null;
   return (frame,fixed)=>{
    if(!frame){
-    if(++quiet>=7){last=null;candidate=null;votes=0}
+    if(++quiet>=2){last=null;candidate=null;votes=0}
     if(quiet===30&&!locked){samples=[];decisions=[]}
    }else{
     quiet=0;samples.push(frame);if(samples.length>156)samples.shift();
@@ -100,10 +100,15 @@ const roomMusic=(()=>{
     }
    }
    const key=fixed??locked?.key??null;
-   if(key!==null&&frame&&count>=4){
-    const x=mean(samples.slice(-5)),c=bestChord(x,keys[key]);
+   if(key!==null&&frame){
+    // Track changes separately from the long key-estimation window.
+    const x=frame.x;
+    const best=bestChord(x,all);
+    const supported=best.ns.every(n=>x[n]>.085)&&chordScore(x,best)>.84;
+    const c=supported?best:bestChord(x,keys[key]);
     if(candidate!==c.name){candidate=c.name;votes=0}
-    if(++votes>=2)last=chordScore(x,c)>.58?c:null
+    if(last&&chordScore(x,last)<chordScore(x,c)-.24)last=null;
+    if(++votes>=2)last=chordScore(x,c)>.62?c:null
    }
    return {locked,current:last,mixed,quiet,count}
   }
