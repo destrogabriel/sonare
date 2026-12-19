@@ -10,7 +10,7 @@ const context = vm.createContext({
     querySelector(s) { return elements[s] ??= {querySelectorAll: () => []}; }
   }
 });
-for (const file of ['samples.js','band.js','app.js','practice.js','school.js','ear.js','listening.js','worship.js','service.js','studio.js']) {
+for (const file of ['samples.js','band.js','app.js','practice.js','school.js','ear.js','listening.js','worship.js','service.js','vocal.js','studio.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..','static',file),'utf8'),context,{filename:file});
 }
 assert.match(elements['#panel'].innerHTML,/Descubra o tom/);
@@ -136,3 +136,20 @@ for (bass of [true,false]){
  assert.equal($('#surface').innerHTML,visible)
 }
 `,context);
+vm.runInContext(`
+assert.equal(vocal.analyseNotes(Array(100).fill(null)).length,0);
+assert.equal(vocal.analyseNotes(Array(100).fill(7)).length,0);
+assert.equal(vocal.analyseNotes(Array.from({length:120},(_,i)=>i%12)).length,0);
+for(let k=0;k<24;k++){
+ const phrase=k<12?[0,4,7,5,9,5,7,11,2,0]:[0,3,7,5,8,5,7,10,2,0];
+ const notes=phrase.flatMap(n=>Array(8).fill((n+k)%12));
+ const matches=vocal.analyseNotes([null,...notes,null]);
+ assert.equal(matches[0].k,k);
+ for(const r of matches){
+  assert.equal(r.chords.length,4);
+  r.chords.forEach(parseChord)
+ }
+}
+assert.notDeepEqual(vocal.harmonize([0,4,5,9,7,11,0,0],0),vocal.harmonize([0,4,7,11,5,9,0,0],0))
+`,context);
+console.log('OK - melodia em 24 tons, harmonização, silêncio e entradas inconclusivas')

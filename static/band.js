@@ -22,7 +22,7 @@ function videoCode(link){
 }
 function band(){
  librarySongs??=JSON.parse($('#songs-data').textContent);
- $('#panel').innerHTML=`<div id="band"><div class="label">ESTÚDIO</div><h1>Toque com a banda</h1>${btn('Simulador de culto','servicePractice.start()')}
+ $('#panel').innerHTML=`<div id="band"><div class="label">ESTÚDIO</div><h1>Toque com a banda</h1><div class="row">${vocal.ui()}${btn('Simulador de culto','servicePractice.start()')}</div>
  <section><label>Meu repertório<select id="saved" onchange="loadSong(this.value)"></select></label>
  <label>Nome da música<input id="title" maxlength="100" placeholder="Ensaio de domingo"></label>
  <label>Link do YouTube (opcional)<input id="link" type="url" placeholder="https://youtu.be/…" oninput="$('#video').replaceChildren()"></label>

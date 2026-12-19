@@ -1,4 +1,8 @@
-# Sonare 2.7.1
+# Sonare 2.8.0
+
+## Cantar e descobrir
+
+Em Estúdio, abra Cantar e descobrir e permita o microfone. Cante uma melodia solo por 10 a 20 segundos com pulso regular e termine na nota de repouso. O modo mostra a nota, estima tons maiores e menores e encerra a escuta em até 25 segundos. O áudio é processado localmente. Cada parte de um quarto da frase recebe uma tríade sugerida de acordo com as notas cantadas. Não há detecção de compasso ou transcrição exata. Compare as duas opções, escolha Usar na base para substituir o tom e as cifras em edição e ajuste o BPM. Salve a música manualmente se desejar.
 
 No cabeçalho, escolha **Ajustes** para definir o instrumento e o estilo padrão do Estúdio neste aparelho. O controle Ocultar notas alterna as legendas do braço e das teclas nas aulas e nos exercícios.
 

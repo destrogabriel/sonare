@@ -25,3 +25,12 @@
 @media(min-width:1051px){header nav button{padding:8px 5px;font-size:13px}}
 @media(max-width:850px){#preferences{margin-left:auto}header form{margin-left:0}}
 @media(max-width:375px){#preferences{padding:9px;font-size:12px}#preferences svg{display:none}header strong{font-size:20px}header form button{padding:9px}}
+#vocal{background:#171927;border:1px solid #494967;color:#fff;width:min(470px,94vw);padding:20px;border-radius:22px;max-height:90dvh;overflow:auto}
+#vocal::backdrop{background:#060510cc}
+#vocal progress{width:100%;accent-color:#68efcf;height:8px}
+#voicenote{font-size:32px;font-weight:700;text-align:center;color:#68efcf}
+#vocal #voiceResults section{background:#222438;padding:14px;margin:12px 0}
+#voiceResults h2{margin:4px 0}
+#voiceResults section p{color:#68efcf;font-size:18px;font-weight:600}
+#vocal [hidden]{display:none}
+#voiceStatus{font-size:14px;margin:10px 0}
