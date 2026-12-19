@@ -25,20 +25,20 @@ function recommend(rows){
  return stats.find(x=>!x.count)||stats.sort((a,b)=>a.count-b.count)[0]
 }
 function dashboard(){
- const rows=hist.filter(x=>x.b===bass&&x.placement===undefined), recent=rows.slice(0,10),rec=recommend(rows);
- const parts=splitTime(minutes),title=modes()[rec.id];
+ const rows=hist.filter(x=>x.b===bass&&x.placement===undefined), recent=rows.slice(0,10),rec={id:schoolState().next};
+ const parts=splitTime(minutes),title=course()[rec.id][0];
  const success=recent.filter(x=>x.ok).length;
- const reason=rec.errors?rec.errors+' de '+rec.count+' tentativas recentes precisaram de revisão.':rec.count?'Continue praticando esta técnica.':'Experimente uma atividade nova.';
+ const reason='Use o microfone para conferir as notas no seu instrumento.';
  return `<div class="hero">${waves()}<div class="label">TREINO GUIADO · ${bass?'BAIXO':'TECLADO'}</div>
- <h1>Treino de hoje</h1><p>Descubra o tom, ${['','encontre as notas','pratique '+title.toLowerCase(),'acompanhe a harmonia','repita uma melodia'][rec.id]} e toque com a banda.</p>
+ <h1>Treino de hoje</h1><p>Descubra o tom, pratique no seu instrumento e acompanhe a banda.</p>
  <div class="choose"><select aria-label="Tempo de treino" onchange="minutes=+this.value;go(0)">${[5,10,15,30,45,60].map(m=>'<option '+(minutes===m?'selected':'')+' value="'+m+'">'+m+' min</option>').join('')}</select>
  ${btn('▶　Iniciar treino','beginPlan('+rec.id+')','primary')}</div></div>
- ${academyCard()}<div class="liveLinks">${btn('Treinar ouvido','go(1)')}${btn('Simulador de culto','servicePractice.start()')}</div><div class="overview"><section><h2>Etapas do treino</h2>${['Descubra o tom',title,'Play-along'].map((n,i)=>btn('<small>0'+(i+1)+'</small><span>'+n+'</span><small>'+parts[i]+' min　›</small>',['go(1)','startDrill('+rec.id+')','go(5)'][i],'stepBtn')).join('')}</section>
+ ${academyCard()}<div class="liveLinks">${btn('Treinar ouvido','go(1)')}${btn('Simulador de culto','servicePractice.start()')}</div><div class="overview"><section><h2>Etapas do treino</h2>${['Descubra o tom',title,'Play-along'].map((n,i)=>btn('<small>0'+(i+1)+'</small><span>'+n+'</span><small>'+parts[i]+' min　›</small>',['go(1)','go(6);lesson('+rec.id+')','go(5)'][i],'stepBtn')).join('')}</section>
  <section><div class="label">SEU PROGRESSO</div><h2>${recent.length?success+' de '+recent.length+' sem erro':'Primeiro treino'}</h2>
  <div class="ticks">${Array.from({length:10},(_,i)=>'<i class="'+(!recent[i]?'':recent[i].ok?'yes':'review')+'"></i>').join('')}</div>
  <small>Últimas 10 tentativas · mais recente à esquerda</small>
- <p><b>${title}</b><br>${reason}</p>${btn('Praticar agora','startDrill('+rec.id+')')}</section></div>
- <h2 class="toolrow">Prática no instrumento</h2><div class="options">${activities()}</div>
+ <p><b>${title}</b><br>${reason}</p>${btn('Praticar agora','go(6);lesson('+rec.id+')')}</section></div>
+
  <h2 class="toolrow">Ferramentas</h2>${tools()}${installHelp()}`
 }
 function stamp(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
@@ -51,7 +51,7 @@ function enterStep(){
  routing=true;
  try{
   if(p.index===0)go(1);
-  else if(p.index===1)startDrill(p.id);
+  else if(p.index===1){go(6);lesson(p.id)}
   else {go(5);loadSong('')}
  }finally{routing=false}
  p.remaining=p.parts[p.index]*60000;p.running=false;

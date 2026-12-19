@@ -23,6 +23,5 @@
 .install summary{cursor:pointer;padding:12px 0}
 nav button{padding:9px 7px}
 @media(max-width:1050px) and (min-width:851px){nav svg{display:none}nav button{font-size:13px;padding:7px}}
-@media(max-width:850px){nav{grid-template-columns:repeat(7,minmax(0,1fr))}nav button{padding:8px 0;font-size:clamp(9px,2.3vw,12px)}}
+@media(max-width:850px){nav{grid-template-columns:repeat(6,minmax(0,1fr))}nav button{padding:8px 0;font-size:clamp(9px,2.3vw,12px)}}
 @media(max-width:600px){.paths{grid-template-columns:1fr}#lesson .piano{height:155px}#lesson .piano button:not(.dark){height:155px}}
-@media(max-width:475px){nav button:nth-child(4),nav button:nth-child(6){font-size:0;gap:4px}nav button:nth-child(4):after{content:'Tocar';font-size:10px}nav button:nth-child(6):after{content:'Utilitários';font-size:10px}}

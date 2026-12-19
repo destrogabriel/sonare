@@ -43,13 +43,26 @@
 #follow button:disabled{opacity:.55}
 #following{background:linear-gradient(135deg,#312754,#1e2139);border-radius:18px;padding:16px}
 #following strong{font-size:19px;letter-spacing:0}
-#sung{color:#d7c9fa;font-size:14px}
-.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.suggestions div{display:flex;flex-direction:column;justify-content:space-between}
-.suggestions small{font-size:11px;letter-spacing:.8px}
-.suggestions b{font-size:clamp(44px,14vw,72px);line-height:1.3;color:var(--mint)}
-.suggestions div+div b{font-size:clamp(30px,10vw,48px);color:#ccb5ff}
-#fingering{font-size:15px;color:#eee8ff;margin-top:10px}
-#followStatus,#trail{margin:14px 0;font-size:14px}
+header{padding-top:calc(14px + env(safe-area-inset-top))}
+@media(max-width:850px){
+ header nav{grid-template-columns:repeat(6,minmax(0,1fr));padding:7px 4px calc(10px + env(safe-area-inset-bottom));background:#151626;gap:2px}
+ header nav button{font-size:clamp(9px,2.8vw,12px);gap:6px;padding:8px 0;letter-spacing:-.15px}
+ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+#band .discover{margin-top:0;padding:clamp(18px,5vw,28px);background:radial-gradient(ellipse at right top,#453675,transparent 70%),#201c39}
+#band .discover p{max-width:46ch;color:#d6d1ee}
+#startListening,#usePhrase{width:100%;min-height:48px}
+.studioLinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.studioLinks button{padding:13px 7px}
+.studioBox{background:#171927;border:1px solid var(--line);border-radius:16px;padding:0 16px;margin:10px 0}
+.studioBox summary,.reference summary,#followOptions summary{cursor:pointer;padding:16px 0}
+.studioBox[open]{padding-bottom:18px}
+#follow #tonic{font-size:clamp(28px,8vw,44px);margin:4px 0 14px;letter-spacing:-1px}
+#phraseTime{width:100%;accent-color:var(--mint)}
+#sequence{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
+#sequence b{display:grid;place-items:center;min-height:54px;border:1px solid #6b6495;border-radius:10px;color:var(--mint);background:#151329;font-size:clamp(17px,5vw,26px)}
+#fingering{color:#e0dcff;font-size:14px;margin-top:12px}
+#followStatus{font-size:14px;margin:12px 0}
 #follow .padChoice{color:#fff;margin:14px 0 8px}
 #followPad{height:18px;width:18px;vertical-align:middle}
+#follow [hidden]{display:none}

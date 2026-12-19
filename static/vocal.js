@@ -3,10 +3,22 @@ const vocal=(()=>{
  const major=[0,2,4,5,7,9,11],minor=[0,2,3,5,7,8,10];
  const keyName=k=>N[k%12]+(k>=12?' menor':' maior');
  function analyseNotes(frames,live=false){
-  const notes=frames.filter(n=>n!==null);
+  // Ignore isolated pitch glitches and limit the influence of long held notes.
+  const clean=frames.map((n,i)=>n===frames[i-1]||n===frames[i+1]?n:null);
+  const notes=clean.filter(n=>n!==null);
   if(notes.length<36||new Set(notes).size<4)return [];
   const counts=Array(12).fill(0);
-  notes.forEach(n=>counts[n]++);
+  const endings=Array(12).fill(0);
+  for(let i=0;i<clean.length;){
+   const n=clean[i];let end=i+1;
+   while(end<clean.length&&clean[end]===n)end++;
+   if(n!==null){
+    counts[n]+=Math.min(10,end-i);
+    if(end-i>=4&&clean.slice(end,end+4).length===4&&clean.slice(end,end+4).every(x=>x===null))endings[n]++
+   }
+   i=end
+  }
+  if(counts.filter(x=>x>=3).length<4)return [];
   const weights=counts.map(Math.sqrt),sum=weights.reduce((a,b)=>a+b);
   const ranks=Array.from({length:24},(_,k)=>{
    const degrees=k<12?major:minor,root=k%12;
@@ -18,13 +30,16 @@ const vocal=(()=>{
      score+=w/sum*[1.55,1,1.17,1.04,1.27,1,.94][i]
     }
    });
+   const cadences=endings.reduce((a,b)=>a+b);
+   if(cadences)score+=.085*endings[root]/cadences;
+   if(live&&notes[0]===root)score+=.04;
    if(!live&&notes.at(-1)===root)score+=.14;
    if(!live&&notes[0]===root)score+=.045;
    return {k,score,fit}
   }).sort((a,b)=>b.score-a.score);
   if(ranks[0].fit<.78)return [];
   if(live)return ranks.slice(0,2);
-  const trimmed=frames.slice(frames.findIndex(n=>n!==null),frames.findLastIndex(n=>n!==null)+1);
+  const trimmed=clean.slice(clean.findIndex(n=>n!==null),clean.findLastIndex(n=>n!==null)+1);
   return ranks.slice(0,2).map(x=>({...x,chords:harmonize(trimmed,x.k)}))
  }
  // Find the highest-scoring path through diatonic triads in four equal time slices.
@@ -54,7 +69,7 @@ const vocal=(()=>{
   }
   return paths.sort((a,b)=>b.score-a.score)[0].chords
  }
- const ui=()=>`<button onclick="vocal.open()">Cantar e descobrir</button>
+ const ui=()=>`<button onclick="vocal.open()">Comparar dois tons</button>
  <dialog id="vocal" aria-labelledby="voiceTitle" onclose="vocal.cancel()">
  <div class="row"><div class="label">ESTÚDIO · VOZ</div><button onclick="document.getElementById('vocal').close()">Fechar</button></div>
  <h2 id="voiceTitle">Cantar e descobrir</h2>
@@ -103,17 +118,17 @@ const vocal=(()=>{
    const readPitch=await microphone(token,out);
    if(!readPitch)return;
    const begin=performance.now();
-   let last=null;
+
    $('#voiceEnd').disabled=false;out.textContent='Ouvindo… cante a melodia.';
    function read(){
     if(token!==session)return;
     const stable=readPitch();
     frames.push(stable===null?null:stable%12);
-    if(stable!==last){$('#voicenote').textContent=stable===null?'—':oct(stable)+' · '+names[stable%12];last=stable}
+
     $('#voiceTime').value=(performance.now()-begin)/1000;
     if(frames.length%16===0){
-     const matches=analyseNotes(frames);
-     out.textContent=Math.floor($('#voiceTime').value)+' s · '+(matches.length?'Estimativa inicial em '+keyName(matches[0].k):'Cante notas variadas e sustentadas.')
+     $('#voicenote').textContent='Analisando…';
+     out.textContent=Math.floor($('#voiceTime').value)+' s · '+'Cante notas variadas e sustentadas.'
     }
    }
    timer=setInterval(read,80);deadline=setTimeout(finish,25000)

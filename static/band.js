@@ -22,18 +22,18 @@ function videoCode(link){
 }
 function band(){
  librarySongs??=JSON.parse($('#songs-data').textContent);
- $('#panel').innerHTML=`<div id="band"><div class="label">ESTÚDIO</div><h1>Toque com a banda</h1><div class="row">${followVoice.ui()}${vocal.ui()}${btn('Simulador de culto','servicePractice.start()')}</div>
- <section><label>Meu repertório<select id="saved" onchange="loadSong(this.value)"></select></label>
+ $('#panel').innerHTML=`<div id="band">${followVoice.ui()}
+ <div class="studioLinks">${vocal.ui()}${btn('Simulador de culto','servicePractice.start()')}</div>
+ <details class="studioBox" id="repertoire"><summary>Repertório e vídeo</summary><label>Meu repertório<select id="saved" onchange="loadSong(this.value)"></select></label>
  <label>Nome da música<input id="title" maxlength="100" placeholder="Ensaio de domingo"></label>
  <label>Link do YouTube (opcional)<input id="link" type="url" placeholder="https://youtu.be/…" oninput="$('#video').replaceChildren()"></label>
- <button onclick="showVideo()">Abrir vídeo</button><div id="video"></div><small>Use o vídeo como referência. Pause antes de tocar a base. O link sozinho não fornece o tom.</small></section>
- <section><h2>Descubra o tom</h2><p>Selecione um áudio que você tenha autorização para usar. A análise é feita neste aparelho, sem enviar o arquivo.</p>
+ <button onclick="showVideo()">Abrir vídeo</button><div id="video"></div><small>Use o vídeo como referência. Pause antes de tocar a base. O link sozinho não fornece o tom.</small></details>
+ <details class="studioBox"><summary>Analisar arquivo de áudio</summary><p>Selecione um áudio que você tenha autorização para usar. A análise é feita neste aparelho, sem enviar o arquivo.</p>
  <input aria-label="Áudio para análise" type="file" accept="audio/*" id="file" onchange="analyse(this.files[0])">
- <div class="hint" id="estimate" role="status"></div>
+ </details><section><h2>Base para ensaio</h2><div class="hint" id="estimate" role="status"></div>
  <div class="row"><label>Tom da base<select id="tonal" onchange="shiftKey(+this.value)"></select></label>
  <button onclick="referenceTone()">Ouvir acorde</button></div>
- <small>Compare com o fim da música. Mudar o tom transpõe a sequência abaixo.</small></section>
- <section><h2>Play-along</h2><label>Acordes · um compasso por cifra<input id="chart" maxlength="256" oninput="halt()"></label>
+ <small>Compare com o fim da música. Mudar o tom transpõe a sequência abaixo.</small><br><br><label>Acordes · um compasso por cifra<input id="chart" maxlength="256" oninput="halt()"></label>
  <div class="row"><button onclick="preset(0)">Louvor</button><button onclick="preset(1)">Adoração</button><button onclick="preset(2)">Vamp</button></div>
  <p>Separe por espaços. Use até 32 cifras, como G D Em7 C. As sugestões são exemplos, não uma transcrição do vídeo.</p>
  <div class="row"><label>Andamento em BPM<input id="speedB" type="number" min="40" max="200" oninput="halt()"></label>
@@ -111,6 +111,7 @@ function tempoValue(){
 async function writeSong(){
  const out=$('#notice'),button=$('#saveSong');
  try{
+ if(!$('#title').value.trim()){$('#repertoire').open=true;$('#title').focus()}
  const title=$('#title').value.trim(),video=videoCode($('#link').value);
  if(!title||video===null)throw Error('Informe o nome e confira o link, se preenchido.');
  const obj={id:editing?.id??null,title,video,key:currentKey,chords:chart().join(' '),bpm:tempoValue()};

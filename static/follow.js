@@ -18,22 +18,34 @@ const followVoice=(()=>{
   }
   return triads.find(c=>c.i!==path.at(-1))
  }
- function tracker(fixed=null){
+ function tracker(fixed=null,phrase=null){
   let key=fixed,window=[],current=null,path=[],quiet=0,candidate=null,votes=0,age=0;
-  let proposed=null,repeats=0,uncertain=false,count=0;
+  // Each sample covers about 80 ms. Commit only after a stable phrase.
+  let count=0,proposals=[],chords=null,alternative=null,uncertain=false;
+  function arrange(){
+   chords=vocal.harmonize(phrase,key);
+   if(new Set(chords).size<2)chords=standard(key)
+  }
+  if(phrase&&key!==null)arrange();
   return note=>{
-   window.push(note);if(window.length>160)window.shift();
+   window.push(note);if(window.length>170)window.shift();
    quiet=note===null?quiet+1:0;
    if(quiet===12){current=null;votes=0;age=0}
-   if(quiet===50){window=[];path=[];key=fixed;repeats=0;uncertain=false}
-   if(++count%8===0&&fixed===null&&quiet<8){
+   if(quiet===50&&!chords){window=[];proposals=[];count=0}
+   if(!chords&&window.some(n=>n!==null))count++;
+   if(!chords&&count>=60&&count%8===0){
     const ranks=vocal.analyseNotes(window,true);
-    const best=ranks[0]?.k??null;
-    uncertain=best===null||ranks[0].score-ranks[1].score<.045;
-    if(best!==proposed){proposed=best;repeats=0}
-    repeats++;
-    if(best!==key&&repeats>=(key===null?2:4)){
-     key=best;path=[];current=null;age=votes=0
+    proposals.push(ranks[0]?.k??null);
+    if(proposals.length>4)proposals.shift();
+    const agreed=ranks.length&&proposals.filter(n=>n===ranks[0].k).length>=3;
+    const margin=ranks.length?ranks[0].score-ranks[1].score:0;
+    const ready=agreed&&ranks[0].fit>=.86&&(margin>=.035||count>=144);
+    if(count>=88&&(fixed!==null?window.filter(n=>n!==null).length>=36:ready)){
+     key=fixed??ranks[0].k;
+     uncertain=fixed===null&&margin<.045;
+     alternative=fixed===null?ranks[1].k:null;
+     phrase=window.slice(window.findIndex(n=>n!==null),window.findLastIndex(n=>n!==null)+1);
+     arrange()
     }
    }
    if(key!==null&&note!==null){
@@ -59,25 +71,34 @@ const followVoice=(()=>{
      }
     }
    }
-   return {key,current,next:current?predict(key,path):null,uncertain,quiet,path:path.slice()}
+   return {key,chords,phrase,alternative,count,current,next:current?predict(key,path):null,uncertain,quiet,path:path.slice()}
   }
  }
- const ui=()=>`<button class="primary" onclick="followVoice.open()">Acompanhamento ao vivo</button>
+ function standard(k){
+  const triads=vocal.triadsFor(k);
+  return templates[+(k>=12)][0].map(i=>triads.find(c=>c.i===i).name)
+ }
+ const ui=()=>`<section class="discover"><div class="label">ESTÚDIO · VOZ AO VIVO</div>
+ <h1>Descubra o tom</h1><p>Cante uma frase por 7 a 12 segundos. O tom fica fixo e você recebe quatro acordes para acompanhar.</p>
+ <button class="primary" id="startListening" onclick="followVoice.open()">Ouvir e sugerir acordes</button></section>
  <dialog id="follow" aria-labelledby="followTitle" onclose="followVoice.close()">
- <div class="row"><h2 id="followTitle">Acompanhamento ao vivo</h2><button onclick="this.closest('dialog').close()">Fechar</button></div>
- <div class="row"><label>Tom<select id="followKey" onchange="followVoice.reset()"><option value="">Detectar pela voz</option>${Array.from({length:24},(_,i)=>'<option value="'+i+'">'+vocal.keyName(i)+'</option>').join('')}</select></label>
- <button id="lockKey" disabled onclick="followVoice.lock()">Fixar tom</button></div>
- <div id="following"><div class="row"><strong id="tonic">Aguardando</strong><span id="sung">Voz · —</span></div>
- <div class="suggestions"><div><small>AGORA</small><b id="presentChord">—</b></div><div><small>PRÓXIMO POSSÍVEL</small><b id="futureChord">—</b></div></div>
- <div id="fingering"></div></div>
- <p id="followStatus" role="status">Aproxime o celular de uma só voz. O áudio é analisado aqui e não é gravado.</p>
- <div class="row"><button id="followToggle" class="primary" onclick="followVoice.toggle()">Iniciar ao vivo</button><button onclick="followVoice.reset()">Recomeçar</button></div>
- <label class="padChoice"><input type="checkbox" id="followPad" onchange="followVoice.sound()">Tocar acordes com pad</label>
- <small>Use fones para o microfone captar só o cantor. As cifras sugerem uma harmonização. O próximo acorde depende da sequência anterior.</small>
- <div id="trail"></div></dialog>`;
+ <div class="row"><h2 id="followTitle">Tom e progressão</h2><button onclick="this.closest('dialog').close()">Fechar</button></div>
+ <div id="following"><div class="label" id="phase">ANÁLISE</div><strong id="tonic">Ouvindo…</strong>
+ <progress id="phraseTime" max="88" value="0" aria-label="Análise inicial"></progress>
+ <div id="phrase" hidden><small>PROGRESSÃO SUGERIDA</small><div id="sequence"></div>
+ <div id="fingering"></div></div></div>
+ <p id="followStatus" role="status"></p>
+ <div class="row"><button id="followToggle" onclick="followVoice.toggle()">Parar escuta</button><button onclick="followVoice.restart()">Analisar de novo</button></div>
+ <button class="primary" id="usePhrase" hidden onclick="followVoice.apply()">Usar na base</button>
+ <details id="followOptions"><summary>Ajustar tom e acompanhamento</summary>
+ <label>Escolher outro tom<select id="followKey" onchange="followVoice.reset()"><option value="">Automático</option>${Array.from({length:24},(_,i)=>'<option value="'+i+'">'+vocal.keyName(i)+'</option>').join('')}</select></label>
+ <label class="padChoice"><input type="checkbox" id="followPad" onchange="followVoice.sound()">Acompanhar com pad</label>
+ <small>Use fones e uma só voz. O pad acompanha os acordes ao vivo. A sequência de referência permanece fixa. O áudio fica neste aparelho.</small></details>
+ </dialog>`;
  let running=false,advance,state,playing=null;
  function open(){
-  halt();analysisId++;$('#video').replaceChildren();$('#follow').showModal();reset()
+  halt();analysisId++;$('#video').replaceChildren();$('#follow').showModal();
+  $('#followOptions').open=false;restart()
  }
  function release(){
   if(!playing)return;
@@ -97,51 +118,60 @@ const followVoice=(()=>{
   }));
   playing={name:c.name,gain,oscs}
  }
- function render(n){
-  const {key,current,next,uncertain,path,quiet}=state;
-  const manual=$('#followKey').value!=='';
-  $('#tonic').textContent=key===null?'Buscando tom':vocal.keyName(key)+(manual?' · fixo':uncertain?' ?':'');
-  $('#sung').textContent='Voz · '+(n===null?'—':oct(n));
-  $('#lockKey').disabled=key===null;
-  $('#lockKey').textContent=manual?'Automático':'Fixar tom';
-  $('#presentChord').textContent=current?.name||'—';
-  $('#futureChord').textContent=next?.name||'—';
-  $('#fingering').textContent=!current?'':bass?'Baixo · '+N[current.ns[0]]+'  /  quinta '+N[current.ns[2]]:'Teclado · '+current.ns.map(x=>N[x]).join('  +  ');
-  $('#trail').textContent=path.length?'Recentes · '+path.map(i=>vocal.triadsFor(key).find(c=>c.i===i).name).join(' → '):'';
-  const message=quiet>=12?'Aguardando a voz…':key===null?'Cante uma frase com quatro ou mais notas diferentes.':uncertain?'Tom incerto. Se souber o tom, selecione acima.':!current?'Ouvindo a frase…':'Microfone ativo · acompanhando a voz';
+ function render(){
+  const {key,current,chords,alternative,uncertain,count,quiet}=state;
+  const ready=!!chords;
+  $('#phase').textContent=ready?'TOM FIXADO':'ANÁLISE INICIAL';
+  $('#tonic').textContent=key===null?'Ouvindo…':vocal.keyName(key);
+  $('#phraseTime').hidden=ready;$('#phraseTime').value=count;
+  $('#phrase').hidden=$('#usePhrase').hidden=!ready;
+  if(ready){
+   const symbols=chords.map(s=>'<b>'+s+'</b>').join('');
+   if($('#sequence').innerHTML!==symbols)$('#sequence').innerHTML=symbols;
+   $('#fingering').textContent=current?'Agora · '+current.name+'  ‒  '+(bass?'fundamental '+N[current.ns[0]]+' e quinta '+N[current.ns[2]]:current.ns.map(x=>N[x]).join(' + ')):'';
+  }
+  const message=ready?(uncertain?'Outra possibilidade é '+vocal.keyName(alternative)+'. Confira antes de usar.':quiet>=12?'Aguardando a voz. Tom e progressão mantidos.':'Acompanhando a voz. O tom permanece fixo.') :
+   quiet>=12?'Aproxime o celular de uma só voz.':count>=88?'Ainda há dúvida. Continue com uma frase variada ou escolha o tom.':'Cante uma frase completa sem instrumentos.';
   if(running&&$('#followStatus').textContent!==message)$('#followStatus').textContent=message;
   sound()
  }
  function reset(){
   const value=$('#followKey').value;
-  advance=tracker(value===''?null:+value);state=advance(null);render(null)
+  advance=tracker(value===''?null:+value,value===''?null:state?.phrase);state=advance(null);render();
+  if(!running)$('#followStatus').textContent=state.chords?'Progressão atualizada. Microfone desligado.':'Inicie a escuta para analisar a frase.'
  }
- function lock(){
-  $('#followKey').value=$('#followKey').value===''?String(state.key):'';reset()
+ function restart(){
+  $('#followKey').value='';reset();if(!running)toggle()
+ }
+ function apply(){
+  if(!state?.chords)return;
+  const {key,chords}=state;halt();currentKey=key;$('#tonal').value=key;
+  $('#chart').value=chords.join(' ');$('#estimate').textContent='Sugestão pela voz · '+vocal.keyName(key);
+  $('#follow').close();$('#chart').scrollIntoView({block:'center'})
  }
  function cleanup(){
   if(!running)return;
-  running=false;release();advance=null;state=null;
-  $('#followToggle').textContent='Iniciar ao vivo';$('#followStatus').textContent='Microfone desligado.';
-  $('#lockKey').disabled=true;$('#sung').textContent='Voz · —'
+  running=false;release();state.current=null;
+  $('#followToggle').textContent='Retomar escuta';$('#followStatus').textContent='Microfone desligado.';
+  $('#fingering').textContent=''
  }
- function close(){stop();$('#followPad').checked=false}
+ function close(){stop();advance=null;state=null;$('#followPad').checked=false}
  async function toggle(){
   if(running){stop();return}
-  audio();running=true;reset();
+  audio();running=true;
   const token=session,out=$('#followStatus');
-  $('#followToggle').textContent='Parar ao vivo';out.textContent='Aguardando permissão…';
+  $('#followToggle').textContent='Parar escuta';out.textContent='Aguardando permissão…';
   try{
    const read=await vocal.microphone(token,out);
    if(!read)return;
    timer=setInterval(()=>{
     if(token!==session)return;
-    const n=read();state=advance(n===null?null:n%12);render(n)
+    const n=read();state=advance(n===null?null:n%12);render()
    },80)
   }catch{
    if(token!==session)return;
    stop();out.textContent='Confira a permissão do microfone no navegador e tente novamente.'
   }
  }
- return {ui,open,close,reset,toggle,cleanup,sound,lock,tracker,predict}
+ return {ui,open,close,reset,toggle,cleanup,sound,restart,apply,tracker,predict}
 })();

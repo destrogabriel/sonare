@@ -174,6 +174,30 @@ for(let j=0;j<6;j++)for(const n of [0,4,7,5,9,5,7,11,2,0])for(let i=0;i<6;i++)fo
 assert.equal(followResult.key,0);
 assert.ok(followResult.path.length<=8);
 for(let i=0;i<52;i++)followResult=autoFollow(null);
-assert.equal(followResult.key,null)
+assert.equal(followResult.key,0)
 `,context);
 console.log('OK - acompanhamento contínuo, 24 tons, silêncio e retomada')
+vm.runInContext(`
+assert.ok(!$('nav').innerHTML.includes('go(2)'))
+for(let k=0;k<24;k++){
+ const seq=k<12?[0,4,7,0,5,9,0,5,7,11,2,7,0,4,7,0]:[0,3,7,0,5,8,0,5,7,10,2,7,0,3,7,0];
+ const advance=followVoice.tracker();
+ let s;
+ for(let j=0;j<2;j++)for(const n of seq)for(let i=0;i<6;i++)s=advance(i===2?(k+1)%12:(n+k)%12);
+ assert.equal(s.key,k);
+ assert.equal(s.chords.length,4);
+ const locked=s.chords.join(' ');
+ for(let i=0;i<90;i++)s=advance(null);
+ for(let i=0;i<300;i++)s=advance((seq[Math.floor(i/6)%16]+k+2)%12);
+ assert.equal(s.key,k);
+ assert.equal(s.chords.join(' '),locked)
+}
+`,context);
+vm.runInContext(`
+const corrected=followVoice.tracker(21,followResult.phrase)(null)
+assert.equal(corrected.key,21)
+assert.equal(corrected.chords.length,4)
+const empty=followVoice.tracker();
+for(let i=0;i<300;i++)assert.equal(empty(i%3===0?null:4).chords,null)
+`,context)
+console.log('OK - tom fixo, alterações manuais, notas isoladas e pausas')

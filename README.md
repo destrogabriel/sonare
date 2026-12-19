@@ -1,14 +1,14 @@
-# Sonare 2.9.0
+# Sonare 2.9.1
 
 ## Acompanhamento ao vivo
 
-Em Estúdio, abra Acompanhamento ao vivo. Aproxime o microfone de uma voz solo e toque em Iniciar ao vivo. Aguarde uma frase variada ou selecione uma tonalidade. Fixar tom evita mudanças durante a música. A análise local usa uma janela móvel. O ponto de interrogação indica dúvida sobre a tonalidade. O acorde atual combina as notas recentes e a harmonia anterior. O próximo é uma possibilidade baseada em progressões usuais. A melodia sozinha admite outras harmonizações.
+Em Estúdio, toque em Ouvir e sugerir acordes e cante uma frase solo. A análise espera pelo menos sete segundos, ignora notas isoladas e procura concordância entre leituras. Com pouca variação ou ruído, pode levar mais tempo. A tonalidade e os quatro acordes ficam fixos durante as pausas. Analisar de novo reinicia a escuta. Em Ajustar tom e acompanhamento, escolha outro tom para recalcular os acordes da mesma frase. Usar na base substitui as cifras em edição.
 
-O baixo mostra fundamental e quinta. O teclado mostra as notas da tríade. Com fones, ative o pad para ouvir o acompanhamento. O som reage à voz com um pequeno atraso. Uma pausa silencia o pad e uma pausa longa reinicia a detecção automática. Mantenha o app aberto em primeiro plano. Parar ou fechar encerra o microfone. A sequência recente é temporária.
+O pad opcional acompanha a voz com variações dentro do tom escolhido. Use fones e mantenha o app em primeiro plano. O microfone desliga ao parar ou fechar. Apenas as alturas da frase ficam temporariamente na memória. As cifras sugerem uma harmonização possível.
 
-## Cantar e descobrir
+## Comparar dois tons
 
-Em Estúdio, abra Cantar e descobrir e permita o microfone. Cante uma melodia solo por 10 a 20 segundos com pulso regular e termine na nota de repouso. O modo mostra a nota, estima tons maiores e menores e encerra a escuta em até 25 segundos. O áudio é processado localmente. Cada parte de um quarto da frase recebe uma tríade sugerida de acordo com as notas cantadas. Não há detecção de compasso ou transcrição exata. Compare as duas opções, escolha Usar na base para substituir o tom e as cifras em edição e ajuste o BPM. Salve a música manualmente se desejar.
+Em Estúdio, abra Comparar dois tons e permita o microfone. Cante uma melodia solo por 10 a 20 segundos com pulso regular e termine na nota de repouso. O modo estima tons maiores e menores e encerra a escuta em até 25 segundos. O áudio é processado localmente. Cada parte de um quarto da frase recebe uma tríade sugerida de acordo com as notas cantadas. Não há detecção de compasso ou transcrição exata. Compare as duas opções, escolha Usar na base para substituir o tom e as cifras em edição e ajuste o BPM. Salve a música manualmente se desejar.
 
 No cabeçalho, escolha **Ajustes** para definir o instrumento e o estilo padrão do Estúdio neste aparelho. O controle Ocultar notas alterna as legendas do braço e das teclas nas aulas e nos exercícios.
 
